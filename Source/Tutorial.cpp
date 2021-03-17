@@ -378,7 +378,7 @@ void Tutorial::Do(float multiplier)
                 }
                 break;
             case 4:
-                if (Person::players[0]->forwardkeydown || Person::players[0]->backkeydown || Person::players[0]->leftkeydown || Person::players[0]->rightkeydown) {
+                if (Person::players[0]->forwardctrl != 0 || Person::players[0]->strafectrl != 0) {
                     success += multiplier;
                 }
                 break;

@@ -164,11 +164,9 @@ public:
 
     bool jumpstart;
 
-    bool forwardkeydown;
+    int forwardctrl;
     bool forwardstogglekeydown;
-    bool rightkeydown;
-    bool leftkeydown;
-    bool backkeydown;
+    int strafectrl;
     bool jumpkeydown;
     bool jumptogglekeydown;
     bool crouchkeydown;
