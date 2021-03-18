@@ -176,11 +176,9 @@ Person::Person()
     ,
 
     jumpstart(false)
-    , forwardkeydown(false)
+    , forwardctrl(0)
     , forwardstogglekeydown(false)
-    , rightkeydown(false)
-    , leftkeydown(false)
-    , backkeydown(false)
+    , strafectrl(0)
     , jumpkeydown(false)
     , jumptogglekeydown(false)
     , crouchkeydown(false)
@@ -5415,30 +5413,27 @@ void Person::DoStuff()
                     targettilt2 = 0;
                 }
 
-                if ((Random() % 8 == 0 && id != 0 && creature == rabbittype) || (Random() % 2 == 0 && id != 0 && creature == wolftype) || (id == 0 && crouchkeydown && (forwardkeydown || backkeydown || leftkeydown || rightkeydown))) {
+                if ((Random() % 8 == 0 && id != 0 && creature == rabbittype) || (Random() % 2 == 0 && id != 0 && creature == wolftype) || (id == 0 && crouchkeydown && (forwardctrl != 0 || strafectrl != 0))) {
                     animTarget = rollanim;
                     targetyaw = lookyaw;
                     if (id == 0) {
-                        if (rightkeydown) {
+                        if (strafectrl > 0) {
                             targetyaw -= 90;
-                            if (forwardkeydown) {
+                            if (forwardctrl > 0) {
                                 targetyaw += 45;
-                            }
-                            if (backkeydown) {
+                            } else if (forwardctrl < 0) {
                                 targetyaw -= 45;
                             }
-                        }
-                        if (leftkeydown) {
+                        } else if (strafectrl < 0) {
                             targetyaw += 90;
-                            if (forwardkeydown) {
+                            if (forwardctrl > 0) {
                                 targetyaw -= 45;
-                            }
-                            if (backkeydown) {
+                            } else if (forwardctrl < 0) {
                                 targetyaw += 45;
                             }
                         }
-                        if (backkeydown) {
-                            if (!leftkeydown && !rightkeydown) {
+                        if (forwardctrl < 0) {
+                            if (strafectrl == 0) {
                                 targetyaw += 180;
                             }
                         }
@@ -6206,7 +6201,7 @@ void Person::DoStuff()
         if (skiddingdelay < 0) {
             skiddingdelay += multiplier;
         }
-        if (skiddingdelay > .02 && !forwardkeydown && !backkeydown && !leftkeydown && !rightkeydown && !jumpkeydown && isLanding() && !landhard) {
+        if (skiddingdelay > .02 && forwardctrl == 0 && strafectrl == 0 && !jumpkeydown && isLanding() && !landhard) {
             skiddingdelay = -1;
             if (!onterrain || environment == grassyenvironment) {
                 emit_sound_at(skidsound, coords, 128 * velspeed / 10);
@@ -7469,10 +7464,8 @@ void Person::doAI()
                 aitype = passivetype;
             }
 
-            forwardkeydown = 1;
-            leftkeydown = 0;
-            backkeydown = 0;
-            rightkeydown = 0;
+            forwardctrl = 1;
+            strafectrl = 0;
             crouchkeydown = 0;
             attackkeydown = 0;
             throwkeydown = 0;
@@ -7568,13 +7561,12 @@ void Person::doAI()
                 }
 
                 if (numwaypoints > 1 && howactive == typeactive && pausetime <= 0) {
-                    forwardkeydown = 1;
+                    forwardctrl = 1;
                 } else {
-                    forwardkeydown = 0;
+                    forwardctrl = 0;
                 }
-                leftkeydown = 0;
-                backkeydown = 0;
-                rightkeydown = 0;
+                strafectrl = 0;
+                forwardctrl = forwardctrl < 0 ? 0 : forwardctrl;
                 crouchkeydown = 0;
                 attackkeydown = 0;
                 throwkeydown = 0;
@@ -7763,19 +7755,18 @@ void Person::doAI()
                 targetyaw = roughDirectionTo(coords, lastseen);
                 lookyaw = targetyaw;
                 aiupdatedelay = .05;
-                forwardkeydown = 1;
+                forwardctrl = 1;
 
                 if (distsqflat(&coords, &lastseen) < 1 * sq(scale * 5) || lastchecktime < 0) {
-                    forwardkeydown = 0;
+                    forwardctrl = 0;
                     aiupdatedelay = 1;
                     lastseen.x += (float(Random() % 100) - 50) / 25;
                     lastseen.z += (float(Random() % 100) - 50) / 25;
                     lastchecktime = 3;
                 }
 
-                leftkeydown = 0;
-                backkeydown = 0;
-                rightkeydown = 0;
+                strafectrl = 0;
+                forwardctrl = forwardctrl < 0 ? 0 : forwardctrl;
                 crouchkeydown = 0;
                 attackkeydown = 0;
                 throwkeydown = 0;
@@ -7923,7 +7914,7 @@ void Person::doAI()
                     targetyaw = roughDirectionTo(coords, Person::players[ally]->coords);
                     lookyaw = targetyaw;
                     aiupdatedelay = .05;
-                    forwardkeydown = 1;
+                    forwardctrl = 1;
 
                     if (distsqflat(&coords, &Person::players[ally]->coords) < 3) {
                         aitype = searchtype;
@@ -7955,9 +7946,8 @@ void Person::doAI()
                     }
                 }
 
-                leftkeydown = 0;
-                backkeydown = 0;
-                rightkeydown = 0;
+                strafectrl = 0;
+                forwardctrl = forwardctrl < 0 ? 0 : forwardctrl;
                 crouchkeydown = 0;
                 attackkeydown = 0;
             }
@@ -8016,7 +8006,7 @@ void Person::doAI()
                         targetyaw = roughDirectionTo(coords, weapons[ally].position);
                         lookyaw = targetyaw;
                         aiupdatedelay = .05;
-                        forwardkeydown = 1;
+                        forwardctrl = 1;
 
                         if (avoidcollided > .8 && !jumpkeydown && collided < .8) {
                             if (!avoidsomething) {
@@ -8038,9 +8028,8 @@ void Person::doAI()
                     }
                 }
 
-                leftkeydown = 0;
-                backkeydown = 0;
-                rightkeydown = 0;
+                strafectrl = 0;
+                forwardctrl = forwardctrl < 0 ? 0 : forwardctrl;
                 attackkeydown = 0;
                 throwkeydown = 1;
                 crouchkeydown = 0;
@@ -8088,7 +8077,7 @@ void Person::doAI()
                             }
                         }
                     }
-                    forwardkeydown = 0;
+                    forwardctrl = 0;
                     aiupdatedelay = .02;
                 }
             }
@@ -8206,21 +8195,21 @@ void Person::doAI()
                 aiupdatedelay = .2 + fabs((float)(Random() % 100) / 1000);
 
                 if (distsq(&coords, &Person::players[0]->coords) > 5 && (!Person::players[0]->hasWeapon() || hasWeapon())) {
-                    forwardkeydown = 1;
+                    forwardctrl = 1;
                 } else if ((distsq(&coords, &Person::players[0]->coords) > 16 ||
                             distsq(&coords, &Person::players[0]->coords) < 9) &&
                            Person::players[0]->hasWeapon()) {
-                    forwardkeydown = 1;
+                    forwardctrl = 1;
                 } else if (Random() % 6 == 0 || (creature == wolftype && Random() % 3 == 0)) {
-                    forwardkeydown = 1;
+                    forwardctrl = 1;
                 } else {
-                    forwardkeydown = 0;
+                    forwardctrl = 0;
                 }
                 //chill out around the corpse
                 if (Person::players[0]->dead) {
-                    forwardkeydown = 0;
+                    forwardctrl = 0;
                     if (Random() % 10 == 0) {
-                        forwardkeydown = 1;
+                        forwardctrl = 1;
                     }
                     if (Random() % 100 == 0) {
                         aitype = pathfindtype;
@@ -8233,9 +8222,8 @@ void Person::doAI()
                         lastpathfindpoint4 = -1;
                     }
                 }
-                leftkeydown = 0;
-                backkeydown = 0;
-                rightkeydown = 0;
+                strafectrl = 0;
+                forwardctrl = forwardctrl < 0 ? 0 : forwardctrl;
                 crouchkeydown = 0;
                 throwkeydown = 0;
 
@@ -8369,10 +8357,8 @@ void Person::doAI()
                 lastseentime = 1;
             }
             targetyaw = yaw;
-            forwardkeydown = 0;
-            leftkeydown = 0;
-            backkeydown = 0;
-            rightkeydown = 0;
+            forwardctrl = 0;
+            strafectrl = 0;
             jumpkeydown = 0;
             attackkeydown = 0;
             crouchkeydown = 0;

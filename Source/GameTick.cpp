@@ -879,11 +879,8 @@ bool Game::LoadLevel(const std::string& name, bool tutorial)
             Person::players[i]->damage = 0;
             Person::players[i]->permanentdamage = 0;
             Person::players[i]->superpermanentdamage = 0;
-
-            Person::players[i]->forwardkeydown = 0;
-            Person::players[i]->leftkeydown = 0;
-            Person::players[i]->backkeydown = 0;
-            Person::players[i]->rightkeydown = 0;
+            Person::players[i]->forwardctrl = 0;
+            Person::players[i]->strafectrl = 0;
             Person::players[i]->jumpkeydown = 0;
             Person::players[i]->crouchkeydown = 0;
             Person::players[i]->throwkeydown = 0;
@@ -2421,7 +2418,7 @@ void doAttacks()
     }
     if (Input::isKeyDown(Keys::attack) &&
         !oldattackkey &&
-        !Person::players[0]->backkeydown) {
+        Person::players[0]->forwardctrl >= 0 ) {
         for (unsigned k = 0; k < Person::players.size(); k++) {
             if ((Person::players[k]->animTarget == swordslashanim ||
                  Person::players[k]->animTarget == staffhitanim ||
@@ -2448,7 +2445,7 @@ void doAttacks()
             //attack key pressed
             if (Person::players[k]->attackkeydown) {
                 //dodge backward
-                if (Person::players[k]->backkeydown &&
+                if (Person::players[k]->forwardctrl < 0 &&
                     Person::players[k]->animTarget != backhandspringanim &&
                     (Person::players[k]->isIdle() ||
                      Person::players[k]->isStop() ||
@@ -2478,10 +2475,10 @@ void doAttacks()
                             }
                             Person::players[k]->setTargetAnimation(backhandspringanim);
                             Person::players[k]->targetyaw = -yaw + 180;
-                            if (Person::players[k]->leftkeydown) {
+                            if (Person::players[k]->strafectrl < 0) {
                                 Person::players[k]->targetyaw -= 45;
                             }
-                            if (Person::players[k]->rightkeydown) {
+                            if (Person::players[k]->strafectrl > 0) {
                                 Person::players[k]->targetyaw += 45;
                             }
                             Person::players[k]->yaw = Person::players[k]->targetyaw;
@@ -2491,7 +2488,7 @@ void doAttacks()
                 }
                 //attack
                 if (!Animation::animations[Person::players[k]->animTarget].attack &&
-                    !Person::players[k]->backkeydown &&
+                    Person::players[k]->forwardctrl >= 0 &&
                     (Person::players[k]->isIdle() ||
                      Person::players[k]->isRun() ||
                      Person::players[k]->animTarget == walkanim ||
@@ -2533,9 +2530,8 @@ void doAttacks()
                                                 //winduppunch
                                             } else if (distance < 1.5 * sq(Person::players[k]->scale * 5) &&
                                                        Animation::animations[Person::players[i]->animTarget].height != lowheight &&
-                                                       !Person::players[k]->forwardkeydown &&
-                                                       !Person::players[k]->leftkeydown &&
-                                                       !Person::players[k]->rightkeydown &&
+                                                       Person::players[k]->forwardctrl <= 0 &&
+                                                       Person::players[k]->strafectrl == 0 &&
                                                        !Person::players[k]->crouchkeydown &&
                                                        !attackweapon &&
                                                        !reversaltrain) {
@@ -2543,9 +2539,8 @@ void doAttacks()
                                                 //upunch
                                             } else if (distance < 2.5 * sq(Person::players[k]->scale * 5) &&
                                                        Animation::animations[Person::players[i]->animTarget].height != lowheight &&
-                                                       !Person::players[k]->forwardkeydown &&
-                                                       !Person::players[k]->leftkeydown &&
-                                                       !Person::players[k]->rightkeydown &&
+                                                       Person::players[k]->forwardctrl <= 0 &&
+                                                       Person::players[k]->strafectrl == 0 &&
                                                        !Person::players[k]->crouchkeydown &&
                                                        !attackweapon) {
                                                 Person::players[k]->animTarget = upunchanim;
@@ -2558,9 +2553,8 @@ void doAttacks()
                                                 //knifeslashstart
                                             } else if (distance < 2.5 * sq(Person::players[k]->scale * 5) &&
                                                        Animation::animations[Person::players[i]->animTarget].height != lowheight &&
-                                                       !Person::players[k]->forwardkeydown &&
-                                                       !Person::players[k]->leftkeydown &&
-                                                       !Person::players[k]->rightkeydown &&
+                                                       Person::players[k]->forwardctrl <= 0 &&
+                                                       Person::players[k]->strafectrl == 0 &&
                                                        !Person::players[k]->crouchkeydown &&
                                                        attackweapon == knife &&
                                                        Person::players[k]->weaponmissdelay <= 0) {
@@ -2578,9 +2572,8 @@ void doAttacks()
                                                        !Person::players[k]->crouchkeydown &&
                                                        attackweapon == staff &&
                                                        Person::players[k]->weaponmissdelay <= 0 &&
-                                                       !Person::players[k]->leftkeydown &&
-                                                       !Person::players[k]->rightkeydown &&
-                                                       !Person::players[k]->forwardkeydown) {
+                                                       Person::players[k]->strafectrl == 0 &&
+                                                       Person::players[k]->forwardctrl <= 0) {
                                                 Person::players[k]->animTarget = staffhitanim;
                                                 //staffspinhit
                                             } else if (distance < 4.5 * sq(Person::players[k]->scale * 5) &&
@@ -3386,21 +3379,19 @@ void Game::Tick()
 
             static XYZ oldviewer;
 
+			//printf("%d\n",Person::players[0]->forwardctrl);// working as expected
+
             //control keys
             if (!Dialog::inDialog()) {
-                Person::players[0]->forwardkeydown = Input::isKeyDown(Keys::forward);
-                Person::players[0]->leftkeydown = Input::isKeyDown(Keys::left);
-                Person::players[0]->backkeydown = Input::isKeyDown(Keys::back);
-                Person::players[0]->rightkeydown = Input::isKeyDown(Keys::right);
+                Person::players[0]->forwardctrl = Input::isKeyDown(Keys::forward) - Input::isKeyDown(Keys::back);
+                Person::players[0]->strafectrl = Input::isKeyDown(Keys::right) - Input::isKeyDown(Keys::left);
                 Person::players[0]->jumpkeydown = Input::isKeyDown(Keys::jump);
                 Person::players[0]->crouchkeydown = Input::isKeyDown(Keys::crouch);
                 Person::players[0]->drawkeydown = Input::isKeyDown(Keys::draw);
                 Person::players[0]->throwkeydown = Input::isKeyDown(Keys::throwk);
             } else {
-                Person::players[0]->forwardkeydown = 0;
-                Person::players[0]->leftkeydown = 0;
-                Person::players[0]->backkeydown = 0;
-                Person::players[0]->rightkeydown = 0;
+                Person::players[0]->forwardctrl = 0;
+                Person::players[0]->strafectrl = 0;
                 Person::players[0]->jumpkeydown = 0;
                 Person::players[0]->crouchkeydown = 0;
                 Person::players[0]->drawkeydown = 0;
@@ -3796,10 +3787,8 @@ void Game::Tick()
 
                     if (Animation::animations[Person::players[i]->animTarget].attack == reversed) {
                         //Person::players[i]->targetyaw=Person::players[i]->yaw;
-                        Person::players[i]->forwardkeydown = 0;
-                        Person::players[i]->leftkeydown = 0;
-                        Person::players[i]->backkeydown = 0;
-                        Person::players[i]->rightkeydown = 0;
+                        Person::players[i]->forwardctrl = 0;
+                        Person::players[i]->strafectrl = 0;
                         Person::players[i]->jumpkeydown = 0;
                         Person::players[i]->attackkeydown = 0;
                         //Person::players[i]->crouchkeydown=0;
@@ -3807,10 +3796,8 @@ void Game::Tick()
                     }
 
                     if (Dialog::inDialog()) {
-                        Person::players[i]->forwardkeydown = 0;
-                        Person::players[i]->leftkeydown = 0;
-                        Person::players[i]->backkeydown = 0;
-                        Person::players[i]->rightkeydown = 0;
+                        Person::players[i]->forwardctrl = 0;
+                        Person::players[i]->strafectrl = 0;
                         Person::players[i]->jumpkeydown = 0;
                         Person::players[i]->crouchkeydown = 0;
                         Person::players[i]->drawkeydown = 0;
@@ -4189,10 +4176,8 @@ void Game::Tick()
                     }
 
                     if (Dialog::inDialog()) {
-                        Person::players[i]->forwardkeydown = 0;
-                        Person::players[i]->leftkeydown = 0;
-                        Person::players[i]->backkeydown = 0;
-                        Person::players[i]->rightkeydown = 0;
+                        Person::players[i]->forwardctrl = 0;
+                        Person::players[i]->strafectrl = 0;
                         Person::players[i]->jumpkeydown = 0;
                         Person::players[i]->crouchkeydown = 0;
                         Person::players[i]->drawkeydown = 0;
@@ -4205,7 +4190,7 @@ void Game::Tick()
                         Person::players[i]->animTarget != staggerbackhardanim &&
                         Person::players[i]->animTarget != backhandspringanim &&
                         Person::players[i]->animTarget != dodgebackanim) {
-                        if (!Person::players[i]->forwardkeydown) {
+                        if (Person::players[i]->forwardctrl <= 0) {
                             Person::players[i]->forwardstogglekeydown = 0;
                         }
                         if (Person::players[i]->crouchkeydown) {
@@ -4257,10 +4242,8 @@ void Game::Tick()
                             }
                             if (Person::players[i]->isRun() ||
                                 (Person::players[i]->isStop() &&
-                                 (Person::players[i]->leftkeydown ||
-                                  Person::players[i]->rightkeydown ||
-                                  Person::players[i]->forwardkeydown ||
-                                  Person::players[i]->backkeydown))) {
+                                 (Person::players[i]->forwardctrl != 0 ||
+                                  Person::players[i]->strafectrl != 0))) {
                                 Person::players[i]->setTargetAnimation(rollanim);
                                 Person::players[i]->transspeed = 20;
                             }
@@ -4310,7 +4293,7 @@ void Game::Tick()
                                 Person::players[i]->transspeed = 10;
                             }
                         }
-                        if (Person::players[i]->forwardkeydown) {
+                        if (Person::players[i]->forwardctrl > 0) {
                             if (Person::players[i]->isIdle() ||
                                 (Person::players[i]->isStop() &&
                                  Person::players[i]->targetyaw == Person::players[i]->yaw) ||
@@ -4345,7 +4328,7 @@ void Game::Tick()
                             Person::players[i]->forwardstogglekeydown = 1;
                             movekey = 1;
                         }
-                        if (Person::players[i]->rightkeydown) {
+                        if (Person::players[i]->strafectrl > 0) {
                             if (Person::players[i]->isIdle() ||
                                 (Person::players[i]->isStop() &&
                                  Person::players[i]->targetyaw == Person::players[i]->yaw) ||
@@ -4369,15 +4352,13 @@ void Game::Tick()
                                 Person::players[i]->velocity += DoRotation(absflatfacing * 5 * multiplier, 0, -90, 0);
                             }
                             Person::players[i]->targetyaw -= 90;
-                            if (Person::players[i]->forwardkeydown) {
+                            if (Person::players[i]->forwardctrl > 0) {
                                 Person::players[i]->targetyaw += 45;
-                            }
-                            if (Person::players[i]->backkeydown) {
+                            } else if (Person::players[i]->forwardctrl < 0) {
                                 Person::players[i]->targetyaw -= 45;
                             }
                             movekey = 1;
-                        }
-                        if (Person::players[i]->leftkeydown) {
+                        } else if (Person::players[i]->strafectrl < 0) {
                             if (Person::players[i]->isIdle() ||
                                 (Person::players[i]->isStop() &&
                                  Person::players[i]->targetyaw == Person::players[i]->yaw) ||
@@ -4401,15 +4382,14 @@ void Game::Tick()
                                 Person::players[i]->velocity -= DoRotation(absflatfacing * 5 * multiplier, 0, -90, 0);
                             }
                             Person::players[i]->targetyaw += 90;
-                            if (Person::players[i]->forwardkeydown) {
+                            if (Person::players[i]->forwardctrl > 0) {
                                 Person::players[i]->targetyaw -= 45;
-                            }
-                            if (Person::players[i]->backkeydown) {
+                            } else if (Person::players[i]->forwardctrl < 0) {
                                 Person::players[i]->targetyaw += 45;
                             }
                             movekey = 1;
                         }
-                        if (Person::players[i]->backkeydown) {
+                        if (Person::players[i]->forwardctrl < 0) {
                             if (Person::players[i]->isIdle() ||
                                 (Person::players[i]->isStop() &&
                                  Person::players[i]->targetyaw == Person::players[i]->yaw) ||
@@ -4443,7 +4423,7 @@ void Game::Tick()
                                 Person::players[i]->coords.y -= 1.4;
                                 Person::players[i]->grabdelay = 1;
                             }
-                            if (!Person::players[i]->leftkeydown && !Person::players[i]->rightkeydown) {
+                            if (Person::players[i]->strafectrl == 0) {
                                 Person::players[i]->targetyaw += 180;
                             }
                             movekey = 1;
