@@ -5,6 +5,9 @@ cmake_minimum_required(VERSION 3.5)
 include(FindPkgConfig)
 include(GNUInstallDirs)
 
+if(${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
+  set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/Modules")
+endif(${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
 
 ### Helpers
 
@@ -215,17 +218,22 @@ else()
 endif()
 
 # macOS has problems with using pkgconfig to find SDL2
-if(APPLE)
+if(APPLE OR ${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
     find_package(sdl2 REQUIRED)
-else()
+else(APPLE OR ${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
     pkg_check_modules(SDL2 sdl2 REQUIRED)
-endif()
+endif(APPLE OR ${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
 
 find_package(PNG REQUIRED)
 find_package(JPEG REQUIRED)
 
-pkg_check_modules(VORBISFILE vorbisfile REQUIRED)
-pkg_check_modules(JSONCPP jsoncpp REQUIRED)
+if(${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
+  find_package(JsonCPP REQUIRED)
+  find_package(VorbisFile REQUIRED)
+else(${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
+  pkg_check_modules(VORBISFILE vorbisfile REQUIRED)
+  pkg_check_modules(JSONCPP jsoncpp REQUIRED)
+endif(${CMAKE_SYSTEM_NAME} STREQUAL "FreeBSD")
 
 include_directories(
     ${OPENAL_INCLUDE_DIR}
