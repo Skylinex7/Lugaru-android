@@ -326,8 +326,29 @@ public:
     inline Joint& joint(int bodypart) { return skeleton.joints[skeleton.jointlabels[bodypart]]; }
     inline XYZ& jointPos(int bodypart) { return joint(bodypart).position; }
     inline XYZ& jointVel(int bodypart) { return joint(bodypart).velocity; }
-    inline AnimationFrame& currentFrame() { return Animation::animations.at(animCurrent).frames.at(frameCurrent); }
-    inline AnimationFrame& targetFrame() { return Animation::animations.at(animTarget).frames.at(frameTarget); }
+    inline AnimationFrame& currentFrame()
+    {
+        if (animCurrent >= 0 && animCurrent < (int)Animation::animations.size()) {
+            Animation& a = Animation::animations[animCurrent];
+            if (frameCurrent >= 0 && frameCurrent < (int)a.frames.size()) {
+                return a.frames[frameCurrent];
+            }
+        }
+        static AnimationFrame defaultFrame;
+        return defaultFrame;
+    }
+
+    inline AnimationFrame& targetFrame()
+    {
+        if (animTarget >= 0 && animTarget < (int)Animation::animations.size()) {
+            Animation& a = Animation::animations[animTarget];
+            if (frameTarget >= 0 && frameTarget < (int)a.frames.size()) {
+                return a.frames[frameTarget];
+            }
+        }
+        static AnimationFrame defaultFrame;
+        return defaultFrame;
+    }
 
     void setProportions(float head, float body, float arms, float legs);
     float getProportion(int part) const;

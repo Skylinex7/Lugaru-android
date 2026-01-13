@@ -3474,7 +3474,7 @@ void Person::DoAnimations()
                     award_bonus(id, Reversal);
                 }
 
-                if ((animTarget == swordslashreversalanim || animTarget == knifeslashreversalanim || animTarget == staffhitreversalanim || animTarget == staffspinhitreversalanim) && Animation::animations[animTarget].frames[frameCurrent].label == 5) {
+                if ((animTarget == swordslashreversalanim || animTarget == knifeslashreversalanim || animTarget == staffhitreversalanim || animTarget == staffspinhitreversalanim) && currentFrame().label == 5) {
                     if (victim->hasWeapon() && victim->num_weapons > 0) {
                         if (weapons[victim->weaponids[victim->weaponactive]].owner == int(victim->id)) {
                             takeWeapon(victim->weaponids[victim->weaponactive]);
@@ -4336,8 +4336,7 @@ void Person::DoAnimations()
                     if (tempspeed < 10 * speedmult) {
                         tempspeed = 10 * speedmult;
                     }
-                    /* FIXME - mixed of target and current here, is that intended? */
-                    target += multiplier * Animation::animations[animTarget].frames[frameCurrent].speed * speed * 1.7 * tempspeed / (speed * 45 * scale);
+                    target += multiplier * currentFrame().speed * speed * 1.7 * tempspeed / (speed * 45 * scale);
                 }
             } else if (transspeed) {
                 target += multiplier * transspeed * speed * 2;
