@@ -11,10 +11,12 @@ available via your package manager (dnf, urpmi, apt, brew, etc.):
 
 - CMake
 - SDL2
-- LibJPEG (TurboJPEG)
 - LibPNG
+- LibJPEG (TurboJPEG)
+- OpenGL
 - OpenAL Soft
-- Ogg, Vorbis and Vorbisfile
+- VorbisFile
+- JsonCpp
 
 ## GNU/Linux
 
