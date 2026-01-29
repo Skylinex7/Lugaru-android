@@ -59,6 +59,8 @@ if(LINUX)
     option(SYSTEM_INSTALL "Enable system-wide installation, with hardcoded data directory defined with CMAKE_INSTALL_DATADIR" OFF)
 endif()
 
+option(STATIC_JSONCPP "Download and link jsoncpp statically, e.g. for portable Linux binaries" OFF)
+
 
 ### Version
 
@@ -247,7 +249,6 @@ find_package(OpenGL REQUIRED)
 find_package(PNG REQUIRED)
 find_package(JPEG REQUIRED)
 find_package(OpenAL CONFIG REQUIRED)
-find_package(jsoncpp CONFIG REQUIRED)
 
 find_package(VorbisFile CONFIG QUIET)
 # No CMake config on some Linux distros.
@@ -258,6 +259,27 @@ if(NOT TARGET Vorbis::vorbisfile)
         INTERFACE_INCLUDE_DIRECTORIES "${VORBISFILE_INCLUDE_DIRS}"
         INTERFACE_LINK_LIBRARIES "${VORBISFILE_LIBRARIES}"
     )
+endif()
+
+if(NOT STATIC_JSONCPP)
+    find_package(jsoncpp CONFIG REQUIRED)
+    set(JSONCPP_LIB jsoncpp_lib)
+else()
+    # JsonCpp frequently changes soname, so we can't rely on it as a shared library
+    # for portable Linux builds.
+    include(FetchContent)
+    set(BUILD_SHARED_LIBS OFF)
+    set(BUILD_OBJECT_LIBS OFF)
+    set(JSONCPP_WITH_TESTS OFF)
+    FetchContent_Declare(
+        jsoncpp
+        GIT_REPOSITORY https://github.com/open-source-parsers/jsoncpp.git
+        GIT_TAG 1.9.6
+    )
+    # Hack from https://stackoverflow.com/a/79019169 to prevent installing jsoncpp.
+    install(CODE "set(CMAKE_INSTALL_LOCAL_ONLY TRUE)" ALL_COMPONENTS)
+    FetchContent_MakeAvailable(jsoncpp)
+    set(JSONCPP_LIB jsoncpp_static)
 endif()
 
 
@@ -275,7 +297,7 @@ target_link_libraries(lugaru PRIVATE
     JPEG::JPEG
     OpenAL::OpenAL
     Vorbis::vorbisfile
-    jsoncpp_lib
+    ${JSONCPP_LIB}
 )
 
 if(WIN32)
