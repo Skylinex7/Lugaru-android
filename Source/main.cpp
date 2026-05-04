@@ -724,7 +724,12 @@ int main(int argc, char** argv)
                     }
 
                     // game is not in focus, give CPU time to other apps by waiting for messages instead of 'peeking'
-                    SDL_WaitEvent(0);
+                    SDL_Event wait_e;
+                    while (!gameFocused && SDL_WaitEvent(&wait_e)) {
+                        if (wait_e.type == SDL_WINDOWEVENT && wait_e.window.event == SDL_WINDOWEVENT_FOCUS_GAINED) {
+                            gameFocused = true;
+                        }
+                    }
                 }
             }
 
