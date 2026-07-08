@@ -69,10 +69,9 @@ private:
 
     static float checkdelay;
 
-    static vector<std::unique_ptr<Sprite> > sprites;
+    static vector<Sprite> sprites;
 
 public:
-    static void DeleteSprite(int which);
     static void MakeSprite(int atype, XYZ where, XYZ avelocity, float red, float green, float blue, float asize, float aopacity);
     static void Draw();
     static void deleteSprites()
@@ -81,15 +80,15 @@ public:
     }
     static void setLastSpriteSpecial(int s)
     {
-        sprites.back()->special = s;
+        sprites.back().special = s;
     }
     static void setLastSpriteSpeed(int s)
     {
-        sprites.back()->speed = s;
+        sprites.back().speed = s;
     }
     static void setLastSpriteAlivetime(float al)
     {
-        sprites.back()->alivetime = al;
+        sprites.back().alivetime = al;
     }
 
     static Texture cloudtexture;
