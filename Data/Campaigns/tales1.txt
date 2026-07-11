@@ -1,0 +1,261 @@
+Campaign Levels: 29
+
+Level 1:
+Name: tales1_01
+Description: Prologue
+ChooseNext: 1
+NumNext: 1
+NextLevel: 2
+LocationX: 307
+LocationY: 273
+
+Level 2:
+Name: tales1_02
+Description: Rose
+ChooseNext: 0
+NumNext: 1
+NextLevel: 3
+LocationX: 264
+LocationY: 300
+
+Level 3:
+Name: tales1_03
+Description: Attacked
+ChooseNext: 0
+NumNext: 1
+NextLevel: 4
+LocationX: 264
+LocationY: 300
+
+Level 4:
+Name: tales1_04
+Description: Interrogation
+ChooseNext: 1
+NumNext: 1
+NextLevel: 5
+LocationX: 264
+LocationY: 300
+
+Level 5:
+Name: tales1_05
+Description: Village_Ruins
+ChooseNext: 1
+NumNext: 1
+NextLevel: 6
+LocationX: 292
+LocationY: 287
+
+Level 6:
+Name: tales1_06
+Description: Claire
+ChooseNext: 0
+NumNext: 1
+NextLevel: 7
+LocationX: 307
+LocationY: 273
+
+Level 7:
+Name: tales1_07
+Description: Raven_Hall
+ChooseNext: 0
+NumNext: 1
+NextLevel: 8
+LocationX: 307
+LocationY: 273
+
+Level 8:
+Name: tales1_08
+Description: Claire_and_Rose
+ChooseNext: 0
+NumNext: 1
+NextLevel: 9
+LocationX: 307
+LocationY: 273
+
+Level 9:
+Name: tales1_09
+Description: Mima
+ChooseNext: 0
+NumNext: 1
+NextLevel: 10
+LocationX: 307
+LocationY: 273
+
+Level 10:
+Name: tales1_10
+Description: Mima's_Tale
+ChooseNext: 0
+NumNext: 1
+NextLevel: 11
+LocationX: 307
+LocationY: 273
+
+Level 11:
+Name: tales1_11
+Description: Pyre
+ChooseNext: 1
+NumNext: 1
+NextLevel: 12
+LocationX: 307
+LocationY: 273
+
+Level 12:
+Name: tales1_12
+Description: Heading_North
+ChooseNext: 0
+NumNext: 1
+NextLevel: 13
+LocationX: 319
+LocationY: 265
+
+Level 13:
+Name: tales1_13
+Description: Rabbit_Village
+ChooseNext: 0
+NumNext: 1
+NextLevel: 14
+LocationX: 319
+LocationY: 265
+
+Level 14:
+Name: tales1_14
+Description: Rabbit_Village
+ChooseNext: 0
+NumNext: 1
+NextLevel: 15
+LocationX: 319
+LocationY: 265
+
+Level 15:
+Name: tales1_15
+Description: Sorel
+ChooseNext: 0
+NumNext: 1
+NextLevel: 16
+LocationX: 319
+LocationY: 265
+
+Level 16:
+Name: tales1_16
+Description: Sorel_and_Rose
+ChooseNext: 0
+NumNext: 1
+NextLevel: 17
+LocationX: 319
+LocationY: 265
+
+Level 17:
+Name: tales1_17
+Description: Uncle_returns
+ChooseNext: 0
+NumNext: 1
+NextLevel: 18
+LocationX: 319
+LocationY: 265
+
+Level 18:
+Name: tales1_18
+Description: Mission
+ChooseNext: 1
+NumNext: 1
+NextLevel: 19
+LocationX: 319
+LocationY: 265
+
+Level 19:
+Name: tales1_19
+Description: Catch
+ChooseNext: 1
+NumNext: 1
+NextLevel: 20
+LocationX: 297
+LocationY: 269
+
+Level 20:
+Name: tales1_20
+Description: Oakey
+ChooseNext: 0
+NumNext: 1
+NextLevel: 21
+LocationX: 279
+LocationY: 257
+
+Level 21:
+Name: tales1_21
+Description: Desert_Fight
+ChooseNext: 0
+NumNext: 1
+NextLevel: 22
+LocationX: 297
+LocationY: 269
+
+Level 22:
+Name: tales1_22
+Description: Claire_meets_Oakey
+ChooseNext: 0
+NumNext: 1
+NextLevel: 23
+LocationX: 279
+LocationY: 257
+
+Level 23:
+Name: tales1_23
+Description: Next_Step
+ChooseNext: 0
+NumNext: 1
+NextLevel: 24
+LocationX: 279
+LocationY: 257
+
+Level 24:
+Name: tales1_24
+Description: Armor
+ChooseNext: 1
+NumNext: 1
+NextLevel: 25
+LocationX: 279
+LocationY: 257
+
+Level 25:
+Name: tales1_25
+Description: The_Summer_Palace
+ChooseNext: 0
+NumNext: 1
+NextLevel: 26
+LocationX: 350
+LocationY: 231
+
+Level 26:
+Name: tales1_26
+Description: Rude_Surprise
+ChooseNext: 0
+NumNext: 1
+NextLevel: 27
+LocationX: 350
+LocationY: 231
+
+Level 27:
+Name: tales1_27
+Description: A_Very_Rough_Plan
+ChooseNext: 0
+NumNext: 1
+NextLevel: 28
+LocationX: 350
+LocationY: 231
+
+Level 28:
+Name: tales1_28
+Description: Distraction
+ChooseNext: 1
+NumNext: 1
+NextLevel: 29
+LocationX: 350
+LocationY: 231
+
+Level 29:
+Name: tales1_29
+Description: Inside._End_of_Part_I
+ChooseNext: 1
+NumNext: 0
+LocationX: 350
+LocationY: 231
