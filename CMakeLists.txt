@@ -1,6 +1,6 @@
-project(lugaru)
+cmake_minimum_required(VERSION 3.10)
 
-cmake_minimum_required(VERSION 3.5)
+project(lugaru)
 
 include(FindPkgConfig)
 include(GNUInstallDirs)
@@ -58,6 +58,9 @@ endif()
 if(LINUX)
     option(SYSTEM_INSTALL "Enable system-wide installation, with hardcoded data directory defined with CMAKE_INSTALL_DATADIR" OFF)
 endif()
+
+option(STATIC_JSONCPP "Download and link jsoncpp statically, e.g. for portable Linux binaries" OFF)
+
 
 ### Version
 
@@ -201,6 +204,8 @@ set(LUGARU_H
 
 )
 
+include_directories(${SRCDIR})
+
 set(LUGARU_OBJS "")
 if(WIN32 AND NOT MINGW)
     add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/Lugaru.res
@@ -227,65 +232,73 @@ endif()
 
 ### Dependencies
 
+find_package(SDL2 CONFIG REQUIRED)
+# Needed for older SDL2 which has CMake config but without target.
+if(NOT TARGET SDL2::SDL2)
+    add_library(SDL2::SDL2 INTERFACE IMPORTED)
+    set_target_properties(SDL2::SDL2 PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${SDL2_INCLUDE_DIRS}"
+        INTERFACE_LINK_LIBRARIES "${SDL2_LIBRARIES}"
+    )
+endif()
+
+
 # TODO: Work on supporting "GLVND" instead.
 set(OpenGL_GL_PREFERENCE LEGACY)
 find_package(OpenGL REQUIRED)
-
-# Windows is funky about OpenAL detection
-if(WIN32)
-    pkg_check_modules(OPENAL openal REQUIRED)
-    set(OPENAL_LIBRARY ${OPENAL_LIBRARIES})
-else()
-    find_package(OpenAL REQUIRED)
-endif()
-
-# macOS has problems with using pkgconfig to find SDL2
-if(APPLE)
-    find_package(sdl2 REQUIRED)
-elseif(WIN32)
-    find_package(SDL2 CONFIG REQUIRED)
-else()
-    execute_process(
-        COMMAND sdl2-config --cflags
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        OUTPUT_VARIABLE "SDL2_INCLUDE_DIRS"
-        OUTPUT_STRIP_TRAILING_WHITESPACE)
-    execute_process(
-        COMMAND sdl2-config --libs
-        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
-        OUTPUT_VARIABLE "SDL2_LIBRARIES"
-        OUTPUT_STRIP_TRAILING_WHITESPACE)
-    message("SDL2_INCLUDE_DIRS='${SDL2_INCLUDE_DIRS}'")
-    message("SDL2_LIBRARIES='${SDL2_LIBRARIES}'")
-    pkg_check_modules(SDL2 sdl2 REQUIRED)
-endif()
-
 find_package(PNG REQUIRED)
 find_package(JPEG REQUIRED)
+find_package(OpenAL CONFIG REQUIRED)
 
-pkg_check_modules(VORBISFILE vorbisfile REQUIRED)
-pkg_check_modules(VORBIS vorbis REQUIRED)
-pkg_check_modules(OGG ogg REQUIRED)
-pkg_check_modules(JSONCPP jsoncpp REQUIRED)
+find_package(VorbisFile CONFIG QUIET)
+# No CMake config on some Linux distros.
+if(NOT TARGET Vorbis::vorbisfile)
+    pkg_check_modules(VORBISFILE vorbisfile REQUIRED)
+    add_library(Vorbis::vorbisfile INTERFACE IMPORTED)
+    set_target_properties(Vorbis::vorbisfile PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${VORBISFILE_INCLUDE_DIRS}"
+        INTERFACE_LINK_LIBRARIES "${VORBISFILE_LIBRARIES}"
+    )
+endif()
 
-include_directories(
-    ${OPENAL_INCLUDE_DIR}
-    ${JPEG_INCLUDE_DIR}
-    ${PNG_INCLUDE_DIR}
-    ${OPENGL_INCLUDE_DIR}
-    ${SDL2_INCLUDE_DIRS}
-    ${VORBISFILE_INCLUDE_DIR}
-    ${JSONCPP_INCLUDE_DIRS}
-    ${CMAKE_SOURCE_DIR}/Source
-)
-
-set(LUGARU_LIBS ${OPENAL_LIBRARY} ${PNG_LIBRARY} ${JPEG_LIBRARY} ${SDL2_LIBRARIES} ${OPENGL_gl_LIBRARY} ${VORBISFILE_LIBRARIES} ${JSONCPP_LIBRARIES} ${PLATFORM_LIBS})
+if(NOT STATIC_JSONCPP)
+    find_package(jsoncpp CONFIG REQUIRED)
+    set(JSONCPP_LIB jsoncpp_lib)
+else()
+    # JsonCpp frequently changes soname, so we can't rely on it as a shared library
+    # for portable Linux builds.
+    include(FetchContent)
+    set(BUILD_SHARED_LIBS OFF)
+    set(BUILD_OBJECT_LIBS OFF)
+    set(JSONCPP_WITH_TESTS OFF)
+    FetchContent_Declare(
+        jsoncpp
+        GIT_REPOSITORY https://github.com/open-source-parsers/jsoncpp.git
+        GIT_TAG 1.9.6
+    )
+    # Hack from https://stackoverflow.com/a/79019169 to prevent installing jsoncpp.
+    install(CODE "set(CMAKE_INSTALL_LOCAL_ONLY TRUE)" ALL_COMPONENTS)
+    FetchContent_MakeAvailable(jsoncpp)
+    set(JSONCPP_LIB jsoncpp_static)
+endif()
 
 
 ### Definitions
 
 add_executable(lugaru ${LUGARU_SRCS} ${LUGARU_H} ${LUGARU_OBJS})
-target_link_libraries(lugaru ${LUGARU_LIBS})
+
+if(WIN32)
+    target_link_libraries(lugaru PRIVATE SDL2::SDL2main)
+endif()
+target_link_libraries(lugaru PRIVATE
+    SDL2::SDL2
+    OpenGL::GL
+    PNG::PNG
+    JPEG::JPEG
+    OpenAL::OpenAL
+    Vorbis::vorbisfile
+    ${JSONCPP_LIB}
+)
 
 if(WIN32)
     add_definitions(-DBinIO_STDINT_HEADER=<stdint.h>)
@@ -344,6 +357,7 @@ if(WIN32)
                       ${DLL_ROOT}/libwinpthread-1.dll
                       ${DLL_ROOT}/OpenAL32.dll
                       ${DLL_ROOT}/SDL2.dll
+                      ${DLL_ROOT}/SDL3.dll
                       ${DLL_ROOT}/zlib1.dll
                 DESTINATION ${CMAKE_INSTALL_PREFIX})
     endif()
