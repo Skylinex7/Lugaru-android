@@ -409,9 +409,7 @@ void Sprite::Draw()
                 }
             }
             if (spritehit) {
-                // The droplet was erased and the next sprite slid into slot i: revisit slot i
-                // instead of running the rest of this body on it (or past the end of the list).
-                i--;
+                  // The droplet was erased; the loop counts down, so just move on to i-1.
                 continue;
             }
         }
