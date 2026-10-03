@@ -127,6 +127,9 @@ float Skeleton::DoConstraints(XYZ* coords, float* scale)
 
         whichpatchx = coords->x / (terrain.size / subdivision * terrain.scale);
         whichpatchz = coords->z / (terrain.size / subdivision * terrain.scale);
+        // A body thrown past the map edge gives a patch index outside terrain.patchobjects[64][64]; clamp it.
+        whichpatchx = std::max(0, std::min(subdivision - 1, whichpatchx));
+        whichpatchz = std::max(0, std::min(subdivision - 1, whichpatchz));
 
         terrainlight = *coords;
         Object::SphereCheckPossible(&terrainlight, 1);

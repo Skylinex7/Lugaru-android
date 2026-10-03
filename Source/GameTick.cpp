@@ -4629,6 +4629,9 @@ void Game::Tick()
                 Person::players[k]->DoAnimations();
                 Person::players[k]->whichpatchx = Person::players[k]->coords.x / (terrain.size / subdivision * terrain.scale);
                 Person::players[k]->whichpatchz = Person::players[k]->coords.z / (terrain.size / subdivision * terrain.scale);
+                // A body thrown past the map edge gives a patch index outside terrain.patchobjects[64][64]; clamp it.
+                Person::players[k]->whichpatchx = std::max(0, std::min(subdivision - 1, Person::players[k]->whichpatchx));
+                Person::players[k]->whichpatchz = std::max(0, std::min(subdivision - 1, Person::players[k]->whichpatchz));
             }
 
             //do stuff
