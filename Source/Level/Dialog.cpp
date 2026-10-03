@@ -219,6 +219,10 @@ void Dialog::play()
 {
     for (unsigned i = 0; i < scenes.size(); i++) {
         int playerId = scenes[i].participantfocus;
+        if (playerId < 0 || playerId >= (int)Person::players.size()) {
+            fprintf(stderr, "Dialog: participant %d does not exist, not placing it\n", playerId);
+            continue;
+        }
         Person::players.at(playerId)->coords = participantlocation[playerId];
         Person::players[playerId]->yaw = participantyaw[playerId];
         Person::players[playerId]->targetyaw = participantyaw[playerId];

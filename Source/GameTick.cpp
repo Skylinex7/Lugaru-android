@@ -198,7 +198,11 @@ inline float stepTowardf(float from, float to, float by)
 void Game::playdialoguescenesound()
 {
     XYZ temppos;
-    temppos = Person::players.at(Dialog::currentScene().participantfocus)->coords;
+    int focus = Dialog::currentScene().participantfocus;
+    if (focus < 0 || focus >= (int)Person::players.size()) {
+        return;
+    }
+    temppos = Person::players.at(focus)->coords;
     temppos = temppos - viewer;
     Normalise(&temppos);
     temppos += viewer;
@@ -3590,7 +3594,8 @@ void Game::Tick()
                                         hostile = 1;
                                     }
 
-                                    if (Person::players.at(Dialog::currentScene().participantfocus)->dead) {
+                                    int focus = Dialog::currentScene().participantfocus;
+                                    if (focus < 0 || focus >= (int)Person::players.size() || Person::players.at(focus)->dead) {
                                         Dialog::indialogue = -1;
                                         Dialog::directing = false;
                                         cameramode = 0;
