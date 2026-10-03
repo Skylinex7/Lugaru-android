@@ -409,7 +409,7 @@ void Sprite::Draw()
                 }
             }
             if (spritehit) {
-                  // The droplet was erased; the loop counts down, so just move on to i-1.
+                // The droplet was erased; the loop counts down, so just move on to i-1.
                 continue;
             }
         }
