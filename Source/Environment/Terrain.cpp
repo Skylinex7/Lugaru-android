@@ -1308,6 +1308,11 @@ void Terrain::MakeDecal(decal_type type, XYZ where, float size, float opacity, f
 
 void Terrain::MakeDecalLock(decal_type type, XYZ where, int whichx, int whichy, float size, float opacity, float rotation)
 {
+    // A blood drop that flew off the map lands on a tile outside the heightmap; Decal would read
+    // heightmap[whichx + 1][whichy + 1] out of bounds. (Here `size` is the decal's; this->size is the terrain's.)
+    if (whichx < 0 || whichy < 0 || whichx >= this->size - 1 || whichy >= this->size - 1) {
+        return;
+    }
     if (decalstoggle) {
         XYZ rot = getLighting(where.x, where.z);
         float decalbright = (rot.x + rot.y + rot.z) / 3;
