@@ -747,6 +747,9 @@ int main(int argc, char** argv)
         e += error.what();
 
         LOG(e);
+        // LOG() is an empty stub, so also print the error; otherwise the reason for the quit is lost.
+        fprintf(stderr, "%s\n", e.c_str());
+        fflush(stderr);
 
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Exception catched", error.what(), NULL);
 
