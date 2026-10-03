@@ -1881,6 +1881,9 @@ void Person::RagDoll(bool checkcollision)
 
             whichpatchx = coords.x / (terrain.size / subdivision * terrain.scale);
             whichpatchz = coords.z / (terrain.size / subdivision * terrain.scale);
+            // A body thrown past the map edge gives a patch index outside terrain.patchobjects[64][64]; clamp it.
+            whichpatchx = std::max(0, std::min(subdivision - 1, whichpatchx));
+            whichpatchz = std::max(0, std::min(subdivision - 1, whichpatchz));
             for (unsigned int l = 0; l < terrain.patchobjects[whichpatchx][whichpatchz].size(); l++) {
                 i = terrain.patchobjects[whichpatchx][whichpatchz][l];
                 lowpoint = coords;
