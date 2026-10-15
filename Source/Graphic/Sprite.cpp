@@ -372,13 +372,16 @@ void Sprite::Draw()
                             spritehit = 1;
                             Person::players[j]->DoBloodBigWhere(0, 160, sprites[i]->oldposition);
                             DeleteSprite(i);
+                            break; // sprites[i] is gone; don't read it again
                         }
                     }
                 }
 
-                whichpatchx = sprites[i]->position.x / (terrain.size / subdivision * terrain.scale);
-                whichpatchz = sprites[i]->position.z / (terrain.size / subdivision * terrain.scale);
-                if (whichpatchx > 0 && whichpatchz > 0 && whichpatchx < subdivision && whichpatchz < subdivision) {
+                if (!spritehit) {
+                    whichpatchx = sprites[i]->position.x / (terrain.size / subdivision * terrain.scale);
+                    whichpatchz = sprites[i]->position.z / (terrain.size / subdivision * terrain.scale);
+                }
+                if (!spritehit && whichpatchx > 0 && whichpatchz > 0 && whichpatchx < subdivision && whichpatchz < subdivision) {
                     if (!spritehit) {
                         for (unsigned int j = 0; j < terrain.patchobjects[whichpatchx][whichpatchz].size(); j++) {
                             k = terrain.patchobjects[whichpatchx][whichpatchz][j];
@@ -391,6 +394,7 @@ void Sprite::Draw()
                                     }
                                     DeleteSprite(i);
                                     spritehit = 1;
+                                    break; // sprites[i] is gone; don't read it again
                                 }
                             }
                         }
@@ -400,8 +404,13 @@ void Sprite::Draw()
                     if (sprites[i]->position.y < terrain.getHeight(sprites[i]->position.x, sprites[i]->position.z)) {
                         terrain.MakeDecal(blooddecalfast, sprites[i]->position, sprites[i]->size * 1.6, .6, Random() % 360);
                         DeleteSprite(i);
+                        spritehit = 1;
                     }
                 }
+            }
+            if (spritehit) {
+                // The droplet was erased; the loop counts down, so just move on to i-1.
+                continue;
             }
         }
         if (sprites[i]->type == splintersprite) {
