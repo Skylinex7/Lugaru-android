@@ -46,6 +46,7 @@ jobs:
           set(NOEGL ON)
           set(STATICLIB ON)
           set(DEFAULT_ES 2)
+          set(NO_INIT_CONSTRUCTOR ON)
           add_subdirectory(deps/gl4es gl4es)
 
           set(PNG_SHARED OFF)
@@ -102,6 +103,140 @@ jobs:
             target_link_libraries(main log android)
           endif()
           EOF
+          cat > $J/game/Source/AndroidPort.inc <<'INC'
+          #include <sys/stat.h>
+          #include <unistd.h>
+          extern "C" {
+          #include "gl4esinit.h"
+          }
+          static SDL_Window* port_window;
+          static char port_marker[1024];
+
+          static void* port_proc(const char* name) { return SDL_GL_GetProcAddress(name); }
+          static void port_size(int* w, int* h) { SDL_GL_GetDrawableSize(port_window, w, h); }
+          static void android_gl(SDL_Window* window)
+          {
+              port_window = window;
+              set_getprocaddress(port_proc);
+              set_getmainfbsize(port_size);
+              initialize_gl4es();
+          }
+          static void port_exit() { remove(port_marker); }
+
+          static bool port_copy(const char* name)
+          {
+              SDL_RWops* in = SDL_RWFromFile(name, "rb");
+              if (!in) return false;
+              std::string path = name;
+              for (size_t i = path.find('/'); i != std::string::npos; i = path.find('/', i + 1)) {
+                  mkdir(path.substr(0, i).c_str(), 0770);
+              }
+              FILE* out = fopen(name, "wb");
+              static char buf[65536];
+              size_t n;
+              while (out && (n = SDL_RWread(in, buf, 1, sizeof(buf))) > 0) {
+                  fwrite(buf, 1, n, out);
+              }
+              SDL_RWclose(in);
+              if (out) fclose(out);
+              return out != NULL;
+          }
+
+          /* Copia Data para o armazenamento do app e guarda um log para diagnostico */
+          static void android_setup()
+          {
+              std::string base = SDL_AndroidGetInternalStoragePath();
+              chdir(base.c_str());
+              setenv("HOME", base.c_str(), 1);
+              setenv("XDG_DATA_HOME", base.c_str(), 1);
+              setenv("XDG_CONFIG_HOME", base.c_str(), 1);
+              snprintf(port_marker, sizeof(port_marker), "%s/running", base.c_str());
+
+              if (access(port_marker, F_OK) == 0) { /* a ultima execucao fechou sozinha */
+                  static char text[1200];
+                  FILE* f = fopen("log.txt", "rb");
+                  if (f) {
+                      fseek(f, 0, SEEK_END);
+                      long size = ftell(f);
+                      fseek(f, size > 1100 ? size - 1100 : 0, SEEK_SET);
+                      text[fread(text, 1, 1100, f)] = 0;
+                      fclose(f);
+                  }
+                  SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tire um print (ultimo erro)", text, NULL);
+              }
+              FILE* mark = fopen(port_marker, "w");
+              if (mark) fclose(mark);
+              atexit(port_exit);
+              freopen("log.txt", "w", stdout);
+              dup2(fileno(stdout), 2);
+              setvbuf(stdout, NULL, _IONBF, 0);
+              setvbuf(stderr, NULL, _IONBF, 0);
+
+              if (access("copied", F_OK) != 0) {
+                  SDL_RWops* list = SDL_RWFromFile("files.txt", "rb");
+                  if (!list) { printf("sem files.txt\n"); return; }
+                  std::string all(SDL_RWsize(list), 0);
+                  SDL_RWread(list, &all[0], 1, all.size());
+                  SDL_RWclose(list);
+                  bool ok = true;
+                  size_t start = 0, end;
+                  while ((end = all.find('\n', start)) != std::string::npos) {
+                      std::string name = all.substr(start, end - start);
+                      if (!port_copy(name.c_str())) { printf("falhou: %s\n", name.c_str()); ok = false; }
+                      start = end + 1;
+                  }
+                  if (ok) { FILE* c = fopen("copied", "w"); if (c) fclose(c); }
+              }
+              printf("dados prontos\n");
+          }
+          INC
+          cat > port.py <<'PY'
+          import re
+          p='app/app/jni/game/Source/main.cpp'
+          s=open(p).read()
+          def sub(old,new):
+              global s
+              assert s.count(old)==1,(old,s.count(old))
+              s=s.replace(old,new)
+          sub('#include "Version.hpp"\n','''#include "Version.hpp"
+          #ifdef __ANDROID__
+          #include "AndroidPort.inc"
+          #endif
+          ''')
+          sub('int main(int argc, char** argv)\n{\n','''int main(int argc, char** argv)
+          {
+          #ifdef __ANDROID__
+              android_setup();
+          #endif
+          ''')
+          sub('    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);\n','''    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+          #ifdef __ANDROID__
+              SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+              SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+              SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+              SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+          #endif
+          ''')
+          sub('    SDL_GL_MakeCurrent(sdlwindow, glctx);\n','''    SDL_GL_MakeCurrent(sdlwindow, glctx);
+          #ifdef __ANDROID__
+              android_gl(sdlwindow);
+              {
+                  int w, h;
+                  SDL_GL_GetDrawableSize(sdlwindow, &w, &h);
+                  screenwidth = newscreenwidth = w;
+                  screenheight = newscreenheight = h;
+              }
+          #endif
+          ''')
+          open(p,'w').write(s)
+          PY
+          python3 port.py
+          A=app/app/src/main/assets
+          mkdir -p $A
+          cp -r $J/game/Data $A/Data
+          (cd $A && find Data -type f > files.txt)
+          sed -i 's/android:name="SDLActivity"/android:name="SDLActivity" android:screenOrientation="sensorLandscape"/' app/app/src/main/AndroidManifest.xml
+          sed -i 's/>Game</>Lugaru</' app/app/src/main/res/values/strings.xml
           cd app/app
           sed -i 's/ndkBuild {$/cmake {/' build.gradle
           sed -i 's|jni/Android.mk|jni/CMakeLists.txt|' build.gradle
