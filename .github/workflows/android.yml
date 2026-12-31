@@ -114,8 +114,20 @@ jobs:
 
           static void* port_proc(const char* name) { return SDL_GL_GetProcAddress(name); }
           static void port_size(int* w, int* h) { SDL_GL_GetDrawableSize(port_window, w, h); }
+          /* sair pelo botao inicio ou recentes nao conta como erro */
+          static int port_watch(void*, SDL_Event* e)
+          {
+              if (e->type == SDL_APP_WILLENTERBACKGROUND) {
+                  remove(port_marker);
+              } else if (e->type == SDL_APP_DIDENTERFOREGROUND) {
+                  FILE* m = fopen(port_marker, "w");
+                  if (m) fclose(m);
+              }
+              return 1;
+          }
           static void android_gl(SDL_Window* window)
           {
+              SDL_AddEventWatch(port_watch, NULL);
               port_window = window;
               set_getprocaddress(port_proc);
               set_getmainfbsize(port_size);
@@ -158,8 +170,8 @@ jobs:
                   if (f) {
                       fseek(f, 0, SEEK_END);
                       long size = ftell(f);
-                      fseek(f, size > 1100 ? size - 1100 : 0, SEEK_SET);
-                      text[fread(text, 1, 1100, f)] = 0;
+                      fseek(f, size > 250 ? size - 250 : 0, SEEK_SET);
+                      text[fread(text, 1, 250, f)] = 0;
                       fclose(f);
                   }
                   SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Tire um print (ultimo erro)", text, NULL);
