@@ -228,6 +228,7 @@ jobs:
               }
           #endif
           ''')
+          sub('#ifndef WIN32\n    chdirToAppPath', '#if !defined(WIN32) && !defined(__ANDROID__)\n    chdirToAppPath')
           open(p,'w').write(s)
           PY
           python3 port.py
