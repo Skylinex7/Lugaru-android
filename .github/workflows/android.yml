@@ -694,8 +694,441 @@ jobs:
           '''),
           ('                            mainmenu = 1;\n                        } else { //quit', '                            mainmenu = 1;\n#ifdef __ANDROID__\n                            world_area = -1;\n#endif\n                        } else { //quit'),
           ])
+
+          # ---------- carroca, sem historia na chegada, mais espaco ----------
+          patch('GameTick.cpp', [
+          ('static XYZ world_spawn;\n', 'static XYZ world_spawn;\nXYZ world_cart;\nfloat world_cart_yaw = 0;\n'),
+          ('    world_spawn = Person::players[0]->coords;\n', '''    world_spawn = Person::players[0]->coords;
+              /* carroca logo atras de onde o jogador chega */
+              world_cart_yaw = Person::players[0]->yaw;
+              world_cart = world_spawn + DoRotation(XYZ(0, 0, -7), 0, world_cart_yaw, 0);
+              world_cart.y = terrain.getHeight(world_cart.x, world_cart.z);
+          '''),
+          ('''    if (world_seen[area]) { /* conversas so na primeira visita */
+                  Dialog::dialogs.clear();
+                  Dialog::indialogue = -1;
+              }
+          ''', '''    /* mundo livre: sem historia nem avisos de missao ao chegar */
+              Dialog::dialogs.clear();
+              Dialog::indialogue = -1;
+              Hotspot::hotspots.clear();
+              Hotspot::current = -1;
+          '''),
+          ('float limite = 60; /* distancia andada desde a entrada */', '''XYZ fora = Person::players[0]->coords - world_cart;
+                          fora.y = 0;
+                          float d2 = fora.x * fora.x + fora.z * fora.z;
+                          if (d2 < 2.2f * 2.2f && d2 > .001f) { /* nao atravessar a carroca */
+                              float k = 2.2f / sqrtf(d2);
+                              Person::players[0]->coords.x = world_cart.x + fora.x * k;
+                              Person::players[0]->coords.z = world_cart.z + fora.z * k;
+                          }'''),
+          ('distsqflat(&Person::players[0]->coords, &world_spawn) > limite * limite', 'distsqflat(&Person::players[0]->coords, &world_cart) < 36'),
+          ('if (alldead && !Person::players[0]->dead && maptype == mapkilleveryone) {', 'if (alldead && !Person::players[0]->dead && maptype == mapkilleveryone && world_area < 0) {'),
+          ])
+          s = open('app/app/jni/game/Source/GameTick.cpp').read()
+          if 'XYZ(0, 0, -7)' in s:
+              s = s.replace('XYZ world_cart;\n', 'XYZ world_cart;\nstatic XYZ vetor(float x, float y, float z) { XYZ v; v.x = x; v.y = y; v.z = z; return v; }\n', 1)
+              s = s.replace('XYZ(0, 0, -7)', 'vetor(0, 0, -7)')
+              open('app/app/jni/game/Source/GameTick.cpp', 'w').write(s)
+
+          patch('Objects/Person.cpp', [
+          ('extern float viewdistance;\n', 'extern float viewdistance;\n#ifdef __ANDROID__\nextern int world_area;\n#endif\n'),
+          ('''    midterrain.z = terrain.size * terrain.scale / 2;
+              if (distsqflat(&coords, &midterrain) > (terrain.size * terrain.scale / 2 - viewdistance) * (terrain.size * terrain.scale / 2 - viewdistance)) {''',
+          '''    midterrain.z = terrain.size * terrain.scale / 2;
+              float margem = viewdistance;
+          #ifdef __ANDROID__
+              if (world_area >= 0) margem = viewdistance * .5f; /* area maior para explorar */
+          #endif
+              if (distsqflat(&coords, &midterrain) > (terrain.size * terrain.scale / 2 - margem) * (terrain.size * terrain.scale / 2 - margem)) {'''),
+          ('tempposit *= (terrain.size * terrain.scale / 2 - viewdistance);', 'tempposit *= (terrain.size * terrain.scale / 2 - margem);'),
+          ])
+
+          patch('GameDraw.cpp', [
+          ('extern bool touch_cantravel;\n', '''extern bool touch_cantravel;
+          extern XYZ world_cart;
+          extern float world_cart_yaw;
+
+          extern float world_props[32][5];
+          extern int world_nprops;
+          #include <cmath>
+          #include "cenario.inc"
+
+          static void desenha_mundo()
+          {
+              glPushAttrib(GL_ALL_ATTRIB_BITS);
+              glDisable(GL_TEXTURE_2D);
+              glDisable(GL_LIGHTING);
+              glDisable(GL_CULL_FACE);
+              glDisable(GL_BLEND);
+              glDisable(GL_ALPHA_TEST);
+              glEnable(GL_DEPTH_TEST);
+              glDepthMask(1);
+              glPushMatrix();
+              glTranslatef(world_cart.x, world_cart.y, world_cart.z);
+              glRotatef(world_cart_yaw, 0, 1, 0);
+              desenha_peca(7);
+              glPopMatrix();
+              for (int i = 0; i < world_nprops; i++) {
+                  const float* p = world_props[i];
+                  glPushMatrix();
+                  glTranslatef(p[1], p[2], p[3]);
+                  glRotatef(p[4], 0, 1, 0);
+                  desenha_peca((int)p[0]);
+                  glPopMatrix();
+              }
+              glPopAttrib();
+          }
+          '''),
+          ('        weapons.Draw();\n', '''        weapons.Draw();
+          #ifdef __ANDROID__
+                  if (world_area >= 0) desenha_mundo();
+          #endif
+          '''),
+          ])
+
+          # ---------- vilarejo: pecas postas em volta da chegada, longe de pedras e moradores ----------
+          patch('GameTick.cpp', [
+          ('static void world_save()\n', '''float world_props[32][5]; /* tipo, x, y, z, giro */
+          int world_nprops = 0;
+          static const float RAIO_PECA[7] = { 2.2f, .9f, 1.1f, 1.0f, .9f, .25f, 1.5f };
+
+          static bool lugar_livre(float x, float z, float raio)
+          {
+              float h = terrain.getHeight(x, z);
+              for (int dx = -1; dx <= 1; dx += 2) {
+                  for (int dz = -1; dz <= 1; dz += 2) {
+                      if (fabsf(terrain.getHeight(x + dx * raio, z + dz * raio) - h) > .7f) return false; /* terreno torto */
+                  }
+              }
+              for (unsigned i = 0; i < Object::objects.size(); i++) {
+                  float ox = Object::objects[i]->position.x - x, oz = Object::objects[i]->position.z - z;
+                  float d = raio + 1 + 4 * Object::objects[i]->scale;
+                  if (ox * ox + oz * oz < d * d) return false;
+              }
+              for (unsigned i = 0; i < Person::players.size(); i++) {
+                  float ox = Person::players[i]->coords.x - x, oz = Person::players[i]->coords.z - z;
+                  if (ox * ox + oz * oz < (raio + 1.5f) * (raio + 1.5f)) return false;
+              }
+              float cx = world_cart.x - x, cz = world_cart.z - z;
+              if (cx * cx + cz * cz < (raio + 4) * (raio + 4)) return false;
+              for (int i = 0; i < world_nprops; i++) {
+                  float ox = world_props[i][1] - x, oz = world_props[i][3] - z;
+                  float d = raio + RAIO_PECA[(int)world_props[i][0]] + 1;
+                  if (ox * ox + oz * oz < d * d) return false;
+              }
+              return true;
+          }
+
+          static void monta_cenario(int area)
+          {
+              /* vila: fogueira, 4 casas, poco, caixas, lampioes, cercas. acampamento: fogueira, 3 tendas, caixas */
+              static const int VILA[] = { 1, 0, 0, 0, 0, 2, 4, 4, 4, 5, 5, 5, 5, 3, 3, 3, 3 };
+              static const int CAMPO[] = { 1, 6, 6, 6, 4, 4, 5, 5, 3, 3 };
+              const int* lista = area == 0 ? VILA : CAMPO;
+              int n = area == 0 ? 17 : 10;
+              world_nprops = 0;
+              for (int k = 0; k < n; k++) {
+                  int tipo = lista[k];
+                  float minimo = tipo == 1 ? 7 : (tipo == 3 ? 14 : 9); /* distancia da chegada */
+                  bool ok = false;
+                  for (int t = 0; t < 360 && !ok; t++) {
+                      float r = minimo + (t / 24) * 2.0f;
+                      float a = (t % 24) * .2618f + k * 1.9f;
+                      float x = world_spawn.x + cosf(a) * r, z = world_spawn.z + sinf(a) * r;
+                      if (!lugar_livre(x, z, RAIO_PECA[tipo])) continue;
+                      float* p = world_props[world_nprops++];
+                      p[0] = tipo;
+                      p[1] = x;
+                      p[2] = terrain.getHeight(x, z);
+                      p[3] = z;
+                      p[4] = atan2f(world_spawn.x - x, world_spawn.z - z) * 57.2958f; /* virado para o centro */
+                      ok = true;
+                  }
+              }
+          }
+
+          static void bate_no_cenario()
+          {
+              for (unsigned j = 0; j < Person::players.size(); j++) {
+                  for (int i = 0; i < world_nprops; i++) {
+                      const float* p = world_props[i];
+                      float raio = RAIO_PECA[(int)p[0]];
+                      float x = Person::players[j]->coords.x - p[1], z = Person::players[j]->coords.z - p[3];
+                      float d2 = x * x + z * z;
+                      if (d2 < raio * raio && d2 > .001f && Person::players[j]->coords.y < p[2] + 2) {
+                          float k = raio / sqrtf(d2);
+                          Person::players[j]->coords.x = p[1] + x * k;
+                          Person::players[j]->coords.z = p[3] + z * k;
+                      }
+                  }
+              }
+          }
+
+          static void world_save()
+          '''),
+          ('    world_seen[area] = 1;\n', '    monta_cenario(area);\n    world_seen[area] = 1;\n'),
+          ('                touch_travel = false;\n', '                touch_travel = false;\n                bate_no_cenario();\n'),
+          ])
           PY4
           python3 port4.py
+          cat > $J/game/Source/cenario.inc <<'CENA'
+          /* Cenario do mundo: carroca, casas, tendas, fogueira, poco, cercas, caixas e lampioes.
+             Tudo em blocos, para pesar pouco no celular. O coelho mede cerca de 1.4. */
+          static void face(const float* a, const float* b, const float* c, const float* d, float r, float g, float bl)
+          {
+              glColor4f(r, g, bl, 1);
+              glBegin(GL_QUADS);
+              glVertex3fv(a); glVertex3fv(b); glVertex3fv(c); glVertex3fv(d);
+              glEnd();
+          }
+
+          static void bloco(float x0, float y0, float z0, float x1, float y1, float z1, float r, float g, float b)
+          {
+              const float v[8][3] = { { x0, y0, z0 }, { x1, y0, z0 }, { x1, y1, z0 }, { x0, y1, z0 },
+                                      { x0, y0, z1 }, { x1, y0, z1 }, { x1, y1, z1 }, { x0, y1, z1 } };
+              static const int f[6][4] = { { 0, 1, 2, 3 }, { 5, 4, 7, 6 }, { 4, 0, 3, 7 },
+                                           { 1, 5, 6, 2 }, { 3, 2, 6, 7 }, { 4, 5, 1, 0 } };
+              static const float luz[6] = { .82f, .7f, .6f, .9f, 1.f, .4f };
+              for (int i = 0; i < 6; i++) {
+                  face(v[f[i][0]], v[f[i][1]], v[f[i][2]], v[f[i][3]], r * luz[i], g * luz[i], b * luz[i]);
+              }
+          }
+
+          static float varia(int n) { return ((n * 37) % 7 - 3) * .015f; } /* tom de cada tabua */
+
+          static void madeira(float x0, float y0, float z0, float x1, float y1, float z1, int n)
+          {
+              float t = varia(n);
+              bloco(x0, y0, z0, x1, y1, z1, .40f + t, .26f + t, .13f + t * .5f);
+          }
+
+          static void giro(float x, float y, float z, float ry)
+          {
+              glPushMatrix();
+              glTranslatef(x, y, z);
+              glRotatef(ry, 0, 1, 0);
+          }
+
+          /* barril ou pedra redonda: prisma de n lados */
+          static void cilindro(float raio, float y0, float y1, int n, float r, float g, float b)
+          {
+              for (int i = 0; i < n; i++) {
+                  float a0 = i * 6.2831853f / n, a1 = (i + 1) * 6.2831853f / n;
+                  float p[4][3] = { { cosf(a0) * raio, y0, sinf(a0) * raio }, { cosf(a1) * raio, y0, sinf(a1) * raio },
+                                    { cosf(a1) * raio, y1, sinf(a1) * raio }, { cosf(a0) * raio, y1, sinf(a0) * raio } };
+                  float s = .65f + .35f * (cosf(a0 - .8f) * .5f + .5f);
+                  face(p[0], p[1], p[2], p[3], r * s, g * s, b * s);
+                  float c[3] = { 0, y1, 0 };
+                  face(c, p[3], p[2], c, r * 1.05f, g * 1.05f, b * 1.05f);
+              }
+          }
+
+          static void barril()
+          {
+              cilindro(.3f, 0, .75f, 10, .42f, .26f, .12f);
+              cilindro(.315f, .1f, .16f, 10, .2f, .18f, .16f);
+              cilindro(.315f, .58f, .64f, 10, .2f, .18f, .16f);
+          }
+
+          static void caixa(float s)
+          {
+              bloco(-s, 0, -s, s, s * 2, s, .50f, .34f, .17f);
+              float e = s * 1.04f;
+              for (int i = -1; i <= 1; i += 2) {
+                  float x = i * (s - .05f);
+                  bloco(x - .05f, 0, -e, x + .05f, s * 2.04f, e, .30f, .19f, .09f);
+              }
+          }
+
+          static void roda(float x, float z)
+          {
+              glPushMatrix();
+              glTranslatef(x, .5f, z);
+              for (int n = 0; n < 14; n++) {
+                  glPushMatrix();
+                  glRotatef(n * 360.f / 14, 1, 0, 0);
+                  bloco(-.07f, .40f, -.12f, .07f, .48f, .12f, .24f, .15f, .07f);
+                  bloco(-.08f, .48f, -.125f, .08f, .51f, .125f, .18f, .17f, .16f); /* aro de ferro */
+                  if (n % 2 == 0) bloco(-.03f, 0, -.03f, .03f, .42f, .03f, .44f, .29f, .14f);
+                  glPopMatrix();
+              }
+              bloco(-.12f, -.09f, -.09f, .12f, .09f, .09f, .16f, .15f, .14f);
+              glPopMatrix();
+          }
+
+          static void carroca()
+          {
+              for (int i = 0; i < 6; i++) { /* assoalho */
+                  float x = -.72f + i * .24f;
+                  madeira(x, .58f, -1.25f, x + .23f, .68f, 1.15f, i);
+              }
+              for (int l = -1; l <= 1; l += 2) {
+                  float x = l * .72f;
+                  for (int k = 0; k < 2; k++) madeira(x - .04f, .72f + k * .17f, -1.25f, x + .04f, .86f + k * .17f, 1.15f, k + l + 3);
+                  for (int p = 0; p < 4; p++) madeira(x - .06f, .6f, -1.25f + p * .775f, x + .06f, 1.1f, -1.17f + p * .775f, 9);
+                  madeira(l * .34f - .045f, .52f, 1.1f, l * .34f + .045f, .62f, 2.5f, 2); /* varais */
+                  roda(l * .86f, -.72f);
+                  roda(l * .86f, .68f);
+              }
+              bloco(-.9f, .46f, -.76f, .9f, .54f, -.68f, .18f, .16f, .14f); /* eixos */
+              bloco(-.9f, .46f, .64f, .9f, .54f, .72f, .18f, .16f, .14f);
+              madeira(-.45f, .56f, 2.4f, .45f, .64f, 2.5f, 5);
+              for (int k = 0; k < 3; k++) madeira(-.72f, .68f + k * .14f, -1.25f, .72f, .8f + k * .14f, -1.19f, k); /* tampa */
+              madeira(-.6f, .98f, .8f, .6f, 1.06f, 1.1f, 4); /* banco */
+              glPushMatrix(); glTranslatef(-.35f, .68f, -.85f); caixa(.22f); glPopMatrix();
+              glPushMatrix(); glTranslatef(.3f, .68f, -.8f); barril(); glPopMatrix();
+              /* lona listrada com armacao */
+              for (int s = 0; s < 4; s++) {
+                  float z0 = -.75f + s * .35f, z1 = z0 + .35f, tom = s % 2 ? .93f : 1.f;
+                  for (int i = 0; i < 10; i++) {
+                      float a = i * .314159f, b = (i + 1) * .314159f, l = (.62f + .38f * sinf(a)) * tom;
+                      float p[4][3] = { { -cosf(a) * .78f, 1.05f + sinf(a) * .78f, z0 }, { -cosf(b) * .78f, 1.05f + sinf(b) * .78f, z0 },
+                                        { -cosf(b) * .78f, 1.05f + sinf(b) * .78f, z1 }, { -cosf(a) * .78f, 1.05f + sinf(a) * .78f, z1 } };
+                      face(p[0], p[1], p[2], p[3], .84f * l, .77f * l, .60f * l);
+                  }
+              }
+              for (int s = 0; s < 2; s++) {
+                  for (int i = 0; i < 10; i++) {
+                      glPushMatrix();
+                      glTranslatef(0, 1.05f, s ? .66f : -.76f);
+                      glRotatef(i * 18.f - 81, 0, 0, 1);
+                      bloco(-.125f, .77f, -.03f, .125f, .82f, .03f, .35f, .22f, .1f);
+                      glPopMatrix();
+                  }
+              }
+              bloco(.74f, 1.12f, .98f, .9f, 1.34f, 1.14f, 1.f, .74f, .28f); /* lampiao */
+              bloco(.72f, 1.34f, .96f, .92f, 1.4f, 1.16f, .15f, .13f, .12f);
+          }
+
+          static void casa()
+          {
+              bloco(-1.75f, -1.5f, -1.55f, 1.75f, .22f, 1.55f, .42f, .41f, .39f); /* alicerce de pedra */
+              for (int i = 0; i < 8; i++) { /* paredes de troncos */
+                  float y = .22f + i * .24f;
+                  madeira(-1.6f, y, -1.4f, 1.6f, y + .23f, 1.4f, i * 3);
+              }
+              for (int x = -1; x <= 1; x += 2) {
+                  for (int z = -1; z <= 1; z += 2) {
+                      bloco(x * 1.62f - .1f, .2f, z * 1.42f - .1f, x * 1.62f + .1f, 2.2f, z * 1.42f + .1f, .25f, .16f, .08f);
+                  }
+              }
+              bloco(-.45f, .22f, 1.4f, .45f, 1.82f, 1.46f, .16f, .09f, .05f); /* porta */
+              bloco(-.55f, 1.82f, 1.4f, .55f, 1.95f, 1.5f, .25f, .16f, .08f);
+              bloco(.24f, .95f, 1.46f, .32f, 1.05f, 1.5f, .75f, .6f, .25f);
+              for (int l = -1; l <= 1; l += 2) { /* janelas acesas */
+                  float x = l * 1.05f;
+                  bloco(x - .3f, 1.0f, 1.4f, x + .3f, 1.55f, 1.45f, 1.f, .72f, .30f);
+                  bloco(x - .03f, 1.0f, 1.45f, x + .03f, 1.55f, 1.47f, .2f, .13f, .07f);
+                  bloco(x - .36f, .92f, 1.4f, x + .36f, 1.0f, 1.52f, .25f, .16f, .08f);
+              }
+              float t0[3] = { -1.6f, 2.14f, 1.4f }, t1[3] = { 1.6f, 2.14f, 1.4f }, t2[3] = { 0, 3.25f, 1.4f };
+              face(t0, t1, t2, t2, .34f, .22f, .11f); /* oitoes */
+              t0[2] = t1[2] = t2[2] = -1.4f;
+              face(t1, t0, t2, t2, .28f, .18f, .09f);
+              for (int l = -1; l <= 1; l += 2) { /* telhado de palha em camadas */
+                  for (int i = 0; i < 6; i++) {
+                      float a = i / 6.f, b = (i + 1) / 6.f, y0 = 1.98f + 1.4f * a, y1 = 1.98f + 1.4f * b;
+                      float x0 = l * 1.98f * (1 - a), x1 = l * 1.98f * (1 - b);
+                      float p[4][3] = { { x0, y0 + .06f, -1.75f }, { x0, y0 + .06f, 1.75f }, { x1, y1, 1.75f }, { x1, y1, -1.75f } };
+                      float s = (i % 2 ? .86f : 1.f) * (l > 0 ? 1.f : .78f);
+                      face(p[0], p[1], p[2], p[3], .66f * s, .50f * s, .22f * s);
+                  }
+              }
+              bloco(-.08f, 3.32f, -1.8f, .08f, 3.46f, 1.8f, .3f, .2f, .1f);
+              bloco(.8f, 2.4f, -.9f, 1.15f, 3.35f, -.55f, .38f, .36f, .34f); /* chamine */
+          }
+
+          static void tenda()
+          {
+              for (int l = -1; l <= 1; l += 2) {
+                  float p[4][3] = { { l * 1.25f, 0, -1.3f }, { l * 1.25f, 0, 1.3f }, { 0, 1.75f, 1.3f }, { 0, 1.75f, -1.3f } };
+                  float s = l > 0 ? 1.f : .75f;
+                  face(p[0], p[1], p[2], p[3], .50f * s, .16f * s, .12f * s);
+                  bloco(-.04f, 0, l * 1.32f - .04f, .04f, 1.9f, l * 1.32f + .04f, .3f, .2f, .1f);
+              }
+              float a[3] = { -1.25f, 0, -1.29f }, b[3] = { 1.25f, 0, -1.29f }, c[3] = { 0, 1.75f, -1.29f };
+              face(a, b, c, c, .24f, .08f, .06f);
+          }
+
+          static void fogueira()
+          {
+              for (int i = 0; i < 9; i++) {
+                  float a = i * .698f;
+                  bloco(cosf(a) * .55f - .13f, -.1f, sinf(a) * .55f - .13f, cosf(a) * .55f + .13f, .16f, sinf(a) * .55f + .13f, .45f, .43f, .40f);
+              }
+              for (int i = 0; i < 3; i++) {
+                  glPushMatrix();
+                  glRotatef(i * 60.f, 0, 1, 0);
+                  madeira(-.45f, .04f + i * .04f, -.07f, .45f, .16f + i * .04f, .07f, i);
+                  glPopMatrix();
+              }
+              float t = SDL_GetTicks() * .012f;
+              for (int i = 0; i < 6; i++) { /* chamas */
+                  float a = i * 1.047f, h = .65f + .2f * sinf(t + i * 2.1f), w = .2f;
+                  float cx = cosf(a) * .14f, cz = sinf(a) * .14f;
+                  float p0[3] = { cx - w * sinf(a), .15f, cz + w * cosf(a) }, p1[3] = { cx + w * sinf(a), .15f, cz - w * cosf(a) };
+                  float p2[3] = { cx * .3f, .15f + h, cz * .3f };
+                  face(p0, p1, p2, p2, 1.f, i % 2 ? .72f : .45f, .08f);
+              }
+          }
+
+          static void poco()
+          {
+              cilindro(.75f, -.5f, .65f, 10, .46f, .45f, .42f);
+              cilindro(.55f, .65f, .66f, 10, .07f, .12f, .18f);
+              for (int l = -1; l <= 1; l += 2) madeira(l * .7f - .07f, .5f, -.07f, l * .7f + .07f, 1.9f, .07f, 3);
+              madeira(-.75f, 1.55f, -.04f, .75f, 1.65f, .04f, 5);
+              for (int l = -1; l <= 1; l += 2) {
+                  float p[4][3] = { { -1.f, 1.8f, l * .75f }, { 1.f, 1.8f, l * .75f }, { 1.f, 2.35f, 0 }, { -1.f, 2.35f, 0 } };
+                  float s = l > 0 ? 1.f : .75f;
+                  face(p[0], p[1], p[2], p[3], .55f * s, .22f * s, .14f * s);
+              }
+              bloco(-.12f, 1.0f, -.12f, .12f, 1.25f, .12f, .35f, .22f, .1f); /* balde */
+              bloco(-.01f, 1.25f, -.01f, .01f, 1.55f, .01f, .6f, .52f, .35f);
+          }
+
+          static void cerca()
+          {
+              for (int i = 0; i < 4; i++) {
+                  float x = -1.5f + i;
+                  madeira(x - .08f, -.4f, -.08f, x + .08f, .95f + varia(i), .08f, i);
+              }
+              madeira(-1.65f, .35f, -.04f, 1.65f, .47f, .04f, 8);
+              madeira(-1.65f, .68f, -.04f, 1.65f, .8f, .04f, 11);
+          }
+
+          static void suprimentos()
+          {
+              glPushMatrix(); glTranslatef(-.35f, 0, 0); caixa(.33f); glPopMatrix();
+              glPushMatrix(); glTranslatef(-.3f, .66f, .03f); glRotatef(20, 0, 1, 0); caixa(.22f); glPopMatrix();
+              glPushMatrix(); glTranslatef(.38f, 0, .1f); barril(); glPopMatrix();
+              glPushMatrix(); glTranslatef(.25f, 0, .65f); cilindro(.24f, 0, .36f, 8, .66f, .57f, .38f); glPopMatrix();
+          }
+
+          static void lampiao()
+          {
+              madeira(-.07f, -.3f, -.07f, .07f, 2.1f, .07f, 2);
+              madeira(-.07f, 2.0f, -.04f, .5f, 2.1f, .04f, 4);
+              bloco(.32f, 1.66f, -.11f, .54f, 1.94f, .11f, 1.f, .74f, .28f);
+              bloco(.29f, 1.94f, -.14f, .57f, 2.0f, .14f, .15f, .13f, .12f);
+          }
+
+          /* 0 casa, 1 fogueira, 2 poco, 3 cerca, 4 suprimentos, 5 lampiao, 6 tenda, 7 carroca */
+          static void desenha_peca(int tipo)
+          {
+              switch (tipo) {
+                  case 0: casa(); break;
+                  case 1: fogueira(); break;
+                  case 2: poco(); break;
+                  case 3: cerca(); break;
+                  case 4: suprimentos(); break;
+                  case 5: lampiao(); break;
+                  case 6: tenda(); break;
+                  default: carroca(); break;
+              }
+          }
+          CENA
           cat > $J/game/Source/touch.cpp <<'TOUCH'
           /* Controles de toque de teste */
           #if defined(__ANDROID__) || defined(PORT)
