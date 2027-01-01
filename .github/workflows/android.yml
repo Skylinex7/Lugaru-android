@@ -448,6 +448,49 @@ jobs:
           ])
           PY2
           python3 port2.py
+          cat > port3.py <<'PY3'
+          def patch(path, pairs):
+              p = 'app/app/jni/game/Source/' + path
+              s = open(p).read()
+              for a, b in pairs:
+                  assert a in s, (path, a)
+                  s = s.replace(a, b, 1)
+              open(p, 'w').write(s)
+
+          patch('GameTick.cpp', [
+          ('extern bool touch_sweep;\n', 'extern bool touch_sweep;\nextern bool touch_canpick;\n'),
+          ('//pick up weapon\n', '''//pick up weapon
+          #ifdef __ANDROID__
+                              if (i == 0) {
+                                  bool ao_alcance = false;
+                                  if (!Person::players[0]->hasWeapon() && Person::players[0]->num_weapons < 2) {
+                                      for (unsigned j = 0; j < weapons.size(); j++) {
+                                          if (weapons[j].owner == -1 &&
+                                              distsqflat(&Person::players[0]->coords, &weapons[j].position) < 2 &&
+                                              distsq(&Person::players[0]->coords, &weapons[j].position) < 5) {
+                                              ao_alcance = true;
+                                          }
+                                      }
+                                      for (unsigned j = 1; j < Person::players.size(); j++) {
+                                          if (Person::players[j]->num_weapons && Person::players[j]->skeleton.free &&
+                                              distsq(&Person::players[0]->coords, &Person::players[j]->coords) < 2) {
+                                              ao_alcance = true;
+                                          }
+                                      }
+                                  }
+                                  touch_canpick = ao_alcance;
+                              }
+          #endif
+          '''),
+          ])
+          # no celular as dicas de teclado nao fazem sentido
+          patch('Tutorial.cpp', [
+          ('std::string("Press ") + Input::keyToChar(Game::attackkey) + " to attack when you are near an enemy."',
+           'std::string("Tap attack when you are near an enemy.")'),
+          ('    string = "Press \'tab\' to skip to the next item.";', '#ifdef __ANDROID__\n    return;\n#endif\n    string = "Press \'tab\' to skip to the next item.";'),
+          ])
+          PY3
+          python3 port3.py
           cat > $J/game/Source/touch.cpp <<'TOUCH'
           /* Controles de toque de teste */
           #if defined(__ANDROID__) || defined(PORT)
@@ -484,6 +527,8 @@ jobs:
               { .50f, .09f, .06f, SDL_SCANCODE_TAB, "1144" "4417" "4174" "7447" }, /* pular item */
               { .610f, .83f, .136f, -1, /* rasteira: perna varrendo o chao */
                 "2134" "3466" "6676" "1436" "3658" "5878" "7867" "7877" },
+              { .62f, .58f, .105f, -2, /* pegar arma: so aparece em cima dela */
+                "4145" "2345" "6345" "1757" "5666" "3626" },
           };
           static const int BUTTONS = sizeof(buttons) / sizeof(buttons[0]);
           static float STICK_X = .124f, STICK_Y = .66f, STICK_R = .225f;
@@ -520,11 +565,11 @@ jobs:
           static const float TOOL_X[] = { .36f, .43f, .50f, .57f, .64f };
           static const char* const TOOL_SHAPE[] = {
               "2464", "2464" "4246",
-              "4125" "4163" "2547" "6547" "2565",
-              "2335" "2331" "2363" "6365" "6547" "4727",
+              "1432" "3252" "5274" "7456" "5636" "3614" "4354" "5445" "4534" "3443",
+              "3252" "5263" "6365" "6556" "5636" "3625" "2524" "3241" "3243",
               "1437" "3772",
           };
-          static const float GEAR_X = .93f, GEAR_Y = .13f, GEAR_R = .07f;
+          static const float GEAR_X = .42f, GEAR_Y = .88f, GEAR_R = .065f, TOOL_Y = .13f;
           static const char* const GEAR_SHAPE =
               "4143" "4547" "1434" "5474" "2233" "5566" "6253" "3526"
               "3353" "5355" "5535" "3533";
@@ -532,7 +577,7 @@ jobs:
           static void edit_down(float x, float y, float w, float h)
           {
               for (int i = 0; i < 5; i++) {
-                  if (std::hypot(x - TOOL_X[i] * w, y - GEAR_Y * h) < GEAR_R * h) {
+                  if (std::hypot(x - TOOL_X[i] * w, y - TOOL_Y * h) < GEAR_R * h) {
                       float k = i == 0 ? .9f : 1.1f;
                       if (i < 2) {
                           float& r = sel < 0 ? STICK_R : buttons[sel].r;
@@ -558,7 +603,9 @@ jobs:
           }
 
           bool touch_sweep = false; /* lido pelo GameTick */
-          struct Finger { SDL_FingerID id; int role; float x, y; }; /* role: -1 livre, 0 camera, 1 direcional, 2+ botao */
+          bool touch_canpick = false; /* escrito pelo GameTick */
+          static const int PICK = 8, JUMP = 1, CROUCH = 2;
+          struct Finger { SDL_FingerID id; int role; float x, y, x0, y0; int extra; }; /* role: -1 livre, 0 camera, 1 direcional, 2+ botao */
           static Finger fingers[10];
           static bool tapped[BUTTONS];
           static int menuTap = 0;
@@ -582,9 +629,13 @@ jobs:
                   if (!f) return 1;
                   f->id = e->tfinger.fingerId;
                   f->role = 0;
+                  f->x0 = x;
+                  f->y0 = y;
+                  f->extra = 0;
                   if (mainmenu && editing) {
                       edit_down(x, y, w, h);
-                  } else if (mainmenu && std::hypot(x - GEAR_X * w, y - GEAR_Y * h) < GEAR_R * h * 1.3f) {
+                  } else if ((mainmenu == 1 || mainmenu == 2) &&
+                             std::hypot(x - GEAR_X * w, y - GEAR_Y * h) < GEAR_R * h * 1.3f) {
                       editing = true;
                   } else if (mainmenu) {
                       float vw = h * 4 / 3; /* area 4:3 do menu */
@@ -594,7 +645,8 @@ jobs:
                   } else {
                       if (std::hypot(x - STICK_X * w, y - STICK_Y * h) < STICK_R * h * 1.4f) f->role = 1;
                       for (int i = 0; i < BUTTONS; i++) {
-                          if (std::hypot(x - buttons[i].x * w, y - buttons[i].y * h) < buttons[i].r * h) {
+                          if ((i != PICK || touch_canpick) &&
+                              std::hypot(x - buttons[i].x * w, y - buttons[i].y * h) < buttons[i].r * h) {
                               f->role = 2 + i;
                               tapped[i] = true;
                           }
@@ -614,6 +666,13 @@ jobs:
                       bx = std::fmin(.97f, std::fmax(.03f, bx + (x - f->x) / w));
                       by = std::fmin(.95f, std::fmax(.05f, by + (y - f->y) / h));
                   }
+              }
+              /* gestos: arrastar a partir de um botao soma a segunda acao */
+              if (e->type == SDL_FINGERMOTION && !mainmenu && f->role >= 2 && !f->extra) {
+                  float dx = x - f->x0, dy = y - f->y0, min = h * .08f;
+                  if (f->role == 2 + JUMP && dx < -min) f->extra = 1;        /* voadora */
+                  else if (f->role == 2 + CROUCH && dy < -min) f->extra = 2; /* pulo alto */
+                  else if (f->role == 2 + CROUCH && dy > min) f->extra = 3;  /* largar arma */
               }
               f->x = x;
               f->y = y;
@@ -661,13 +720,18 @@ jobs:
                           if (dy > .06f) now[SDL_SCANCODE_S] = true;
                       } else if (f.role >= 2) {
                           int k = buttons[f.role - 2].key;
+                          if (k == -2) { now[SDL_SCANCODE_LSHIFT] = true; k = SDL_SCANCODE_Q; }
                           if (k < 0) { sweep = true; k = SDL_NUM_SCANCODES + SDL_BUTTON_LEFT; }
                           now[k] = true;
+                          if (f.extra == 1) now[SDL_NUM_SCANCODES + SDL_BUTTON_LEFT] = true;
+                          if (f.extra == 2) now[SDL_SCANCODE_SPACE] = true;
+                          if (f.extra == 3) now[SDL_SCANCODE_Q] = true;
                       }
                   }
                   for (int i = 0; i < BUTTONS; i++) {
                       if (tapped[i]) { /* toque rapido entre quadros */
                           int k = buttons[i].key;
+                          if (k == -2) { now[SDL_SCANCODE_LSHIFT] = true; k = SDL_SCANCODE_Q; }
                           if (k < 0) { sweep = true; k = SDL_NUM_SCANCODES + SDL_BUTTON_LEFT; }
                           now[k] = true;
                       }
@@ -768,14 +832,14 @@ jobs:
 
               glLineWidth(h / 180);
               if (mainmenu && !editing) {
-                  icon(GEAR_X * w, GEAR_Y * h, GEAR_R * h, GEAR_SHAPE, 1, false);
+                  if (mainmenu == 1 || mainmenu == 2) icon(GEAR_X * w, GEAR_Y * h, GEAR_R * h, GEAR_SHAPE, 1, false);
               } else {
                   if (editing) {
-                      glColor4f(0, 0, 0, .75f);
+                      glColor4f(0, 0, 0, .93f);
                       glBegin(GL_QUADS);
                       glVertex2f(0, 0); glVertex2f(w, 0); glVertex2f(w, h); glVertex2f(0, h);
                       glEnd();
-                      for (int i = 0; i < 5; i++) icon(TOOL_X[i] * w, GEAR_Y * h, GEAR_R * h, TOOL_SHAPE[i], 1, false);
+                      for (int i = 0; i < 5; i++) icon(TOOL_X[i] * w, TOOL_Y * h, GEAR_R * h, TOOL_SHAPE[i], 1, false);
                   }
                   static Texture atlas;
                   static bool loaded = false;
@@ -795,7 +859,8 @@ jobs:
                   sprite(atlas, sx + kx, sy + ky, sr * .47f, KNOB, stickOp, false);
                   for (int i = 0; i < BUTTONS; i++) {
                       const Button& b = buttons[i];
-                      if (CELL[i][2]) sprite(atlas, b.x * w, b.y * h, b.r * h, CELL[i], b.op, editing && sel == i);
+                      if (i == PICK && !touch_canpick && !editing) continue;
+                      if (i < PICK && CELL[i][2]) sprite(atlas, b.x * w, b.y * h, b.r * h, CELL[i], b.op, editing && sel == i);
                       else icon(b.x * w, b.y * h, b.r * h, b.shape, b.op, editing && sel == i);
                   }
               }
@@ -813,6 +878,25 @@ jobs:
           (cd $A && find Data -type f > files.txt)
           sed -i 's/android:name="SDLActivity"/android:name="SDLActivity" android:screenOrientation="sensorLandscape"/' app/app/src/main/AndroidManifest.xml
           sed -i 's/>Game</>Lugaru</' app/app/src/main/res/values/strings.xml
+          # icone: coelho e lua da arte do menu
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            mkdir -p app/app/src/main/res/mipmap-${d%:*}
+            convert $J/game/.github/workflows/fundo.jpg -crop 760x760+1540+30 +repage -resize ${d#*:}x${d#*:} app/app/src/main/res/mipmap-${d%:*}/ic_launcher.png
+          done
+          # assinatura sempre igual, para instalar por cima sem perder o progresso
+          echo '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' | base64 -d > app/app/lugaru.keystore
+          cat >> app/app/build.gradle <<'GRADLE'
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file('lugaru.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+          }
+          GRADLE
           cd app/app
           sed -i 's/ndkBuild {$/cmake {/' build.gradle
           sed -i 's|jni/Android.mk|jni/CMakeLists.txt|' build.gradle
