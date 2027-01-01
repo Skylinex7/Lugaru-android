@@ -15,6 +15,9 @@ Esta versão tem como objetivo preservar a identidade visual, a jogabilidade e a
 Capturas de tela
 
 Imagens do projeto em execução no Android.
+<img width="2340" height="1080" alt="2584297" src="https://github.com/user-attachments/assets/133ba902-dfaf-49bd-bf23-941317543db7" />
+<img width="2340" height="1080" alt="2584302" src="https://github.com/user-attachments/assets/691d654d-f17f-47a2-a15e-7179ca4deb18" />
+<img width="2340" height="1080" alt="2584304" src="https://github.com/user-attachments/assets/f2957e23-30a2-4667-8766-9064cb847f46" />
 
 Planos futuros
 
