@@ -263,6 +263,20 @@ jobs:
           s=open(p).read()
           sub('static __forceinline void swap_gl_buffers(void)\n{\n', '#ifdef __ANDROID__\nvoid touch_draw();\n#endif\nstatic __forceinline void swap_gl_buffers(void)\n{\n#ifdef __ANDROID__\n    touch_draw();\n#endif\n')
           open(p,'w').write(s)
+          s=open('app/app/jni/game/Source/GameTick.cpp').read()
+          sub('#include "Game.hpp"\n', '#include "Game.hpp"\n#ifdef __ANDROID__\nextern bool touch_sweep;\n#else\nstatic const bool touch_sweep = false;\n#endif\n')
+          sub('Person::players[k]->crouchkeydown &&\n                                                Animation::animations[Person::players[i]->animTarget].height != lowheight) {\n                                                Person::players[k]->animTarget = sweepanim;', '(Person::players[k]->crouchkeydown || touch_sweep) &&\n                                                Animation::animations[Person::players[i]->animTarget].height != lowheight) {\n                                                Person::players[k]->animTarget = sweepanim;')
+          open('app/app/jni/game/Source/GameTick.cpp','w').write(s)
+          s=open('app/app/jni/game/Source/GameDraw.cpp').read()
+          sub('    Game::ReSizeGLScene(90, .1f);\n\n    //draw menu background\n', '    Game::ReSizeGLScene(90, .1f);\n#ifdef __ANDROID__\n    glClearColor(0, 0, 0, 1);\n    glClear(GL_COLOR_BUFFER_BIT);\n    glViewport((screenwidth - screenheight * 4 / 3) / 2, 0, screenheight * 4 / 3, screenheight);\n#endif\n\n    //draw menu background\n')
+          sub('        DrawMenu();\n', '        DrawMenu();\n#ifdef __ANDROID__\n        glViewport(0, 0, screenwidth, screenheight);\n#endif\n')
+          open('app/app/jni/game/Source/GameDraw.cpp','w').write(s)
+          s=open('app/app/jni/game/Source/Menu/Menu.cpp').read()
+          sub('Mainmenuitems[0], 150,', 'Mainmenuitems[0], 191,')
+          sub('Mainmenuitems[mainmenu == 1 ? 1 : 5], 18,', 'Mainmenuitems[mainmenu == 1 ? 1 : 5], mainmenu == 1 ? 280 : 265,')
+          sub('Mainmenuitems[2], 18,', 'Mainmenuitems[2], 273,')
+          sub('Mainmenuitems[mainmenu == 1 ? 3 : 6], 18,', 'Mainmenuitems[mainmenu == 1 ? 3 : 6], mainmenu == 1 ? 294 : 254,')
+          open('app/app/jni/game/Source/Menu/Menu.cpp','w').write(s)
           PY
           python3 port.py
           cat > $J/game/Source/touch.cpp <<'TOUCH'
@@ -286,22 +300,25 @@ jobs:
           /* x em fracao da largura, y e raio em fracao da altura.
              shape: pares de pontos (linhas) numa grade 0..8 */
           static const Button buttons[] = {
-              { .90f, .76f, .12f, SDL_NUM_SCANCODES + SDL_BUTTON_LEFT, /* espada */
-                "2571" "7163" "6336" "7161" "7172" "1447" "3517" },
-              { .78f, .86f, .10f, SDL_SCANCODE_SPACE, /* pular */
-                "4145" "4123" "4163" "1737" "5777" "1777" },
-              { .80f, .60f, .09f, SDL_SCANCODE_LSHIFT, /* agachar */
-                "1244" "4472" "1547" "4775" },
-              { .93f, .50f, .08f, SDL_SCANCODE_E, /* adaga */
-                "4032" "4052" "3235" "5255" "1565" "4548" "3858" },
+              { .90f, .76f, .12f, SDL_NUM_SCANCODES + SDL_BUTTON_LEFT, /* garras */
+                "3124" "2416" "5144" "4437" "7265" "6557" },
+              { .78f, .86f, .10f, SDL_SCANCODE_SPACE, /* coelho saltando: orelhas em pe */
+                "3023" "2334" "3034" "5063" "6354" "5054" "3454" "3426" "5466" "2648" "6648" },
+              { .80f, .60f, .09f, SDL_SCANCODE_LSHIFT, /* coelho abaixado: orelhas para tras */
+                "0244" "0234" "0445" "0545" "4464" "6476" "7657" "5745" "6565" },
+              { .93f, .50f, .08f, SDL_SCANCODE_E, /* faca curva */
+                "7153" "5335" "7165" "6547" "4735" "2547" "3617" },
               { .93f, .30f, .08f, SDL_SCANCODE_Q, /* arremessar */
                 "2671" "7141" "7174" "0323" "0535" "5868" },
               { .06f, .10f, .06f, SDL_SCANCODE_ESCAPE, "2127" "6167" },          /* pausa */
               { .93f, .10f, .06f, SDL_SCANCODE_TAB, "1144" "4417" "4174" "7447" }, /* pular item */
+              { .69f, .86f, .09f, -1, /* rasteira: perna varrendo o chao */
+                "2134" "3466" "6676" "1436" "3658" "5878" "7867" "7877" },
           };
           static const int BUTTONS = sizeof(buttons) / sizeof(buttons[0]);
           static const float STICK_X = .16f, STICK_Y = .72f, STICK_R = .20f;
 
+          bool touch_sweep = false; /* lido pelo GameTick */
           struct Finger { SDL_FingerID id; int role; float x, y; }; /* role: -1 livre, 0 camera, 1 direcional, 2+ botao */
           static Finger fingers[10];
           static bool tapped[BUTTONS];
@@ -327,7 +344,8 @@ jobs:
                   f->id = e->tfinger.fingerId;
                   f->role = 0;
                   if (mainmenu) {
-                      mousecoordh = (int)x;
+                      float vw = h * 4 / 3; /* area 4:3 do menu */
+                      mousecoordh = (int)((x - (w - vw) / 2) * w / vw);
                       mousecoordv = (int)y;
                       menuTap = 4;
                   } else {
@@ -368,6 +386,7 @@ jobs:
           void touch_tick(bool* down, bool* pressed)
           {
               bool now[SDL_NUM_SCANCODES + 6] = { false };
+              bool sweep = false;
               if (mainmenu) {
                   if (menuTap > 0) menuTap--;
                   if (menuTap == 1 || menuTap == 2) now[SDL_NUM_SCANCODES + SDL_BUTTON_LEFT] = true;
@@ -381,14 +400,21 @@ jobs:
                           if (dy < -.06f) now[SDL_SCANCODE_W] = true;
                           if (dy > .06f) now[SDL_SCANCODE_S] = true;
                       } else if (f.role >= 2) {
-                          now[buttons[f.role - 2].key] = true;
+                          int k = buttons[f.role - 2].key;
+                          if (k < 0) { sweep = true; k = SDL_NUM_SCANCODES + SDL_BUTTON_LEFT; }
+                          now[k] = true;
                       }
                   }
                   for (int i = 0; i < BUTTONS; i++) {
-                      if (tapped[i]) now[buttons[i].key] = true; /* toque rapido entre quadros */
+                      if (tapped[i]) { /* toque rapido entre quadros */
+                          int k = buttons[i].key;
+                          if (k < 0) { sweep = true; k = SDL_NUM_SCANCODES + SDL_BUTTON_LEFT; }
+                          now[k] = true;
+                      }
                       tapped[i] = false;
                   }
               }
+              touch_sweep = sweep;
               static bool before[SDL_NUM_SCANCODES + 6];
               for (int k = 0; k < SDL_NUM_SCANCODES + 6; k++) {
                   if (now[k]) {
@@ -401,7 +427,7 @@ jobs:
 
           static void circle(float x, float y, float r, float alpha)
           {
-              glColor4f(1, 1, 1, alpha);
+              glColor4f(.08f, .03f, .02f, alpha);
               glBegin(GL_TRIANGLE_FAN);
               glVertex2f(x, y);
               for (int i = 0; i <= 24; i++) {
@@ -436,8 +462,15 @@ jobs:
               circle(STICK_X * w, STICK_Y * h, STICK_R * h * .35f, .35f);
               for (const Button& b : buttons) {
                   float x = b.x * w, y = b.y * h, s = b.r * h / 7;
-                  circle(x, y, b.r * h, .25f);
-                  glColor4f(1, 1, 1, .9f);
+                  circle(x, y, b.r * h, .45f);
+                  glColor4f(.85f, .22f, .08f, .9f);
+                  glLineWidth(h / 180);
+                  glBegin(GL_LINE_LOOP);
+                  for (int i = 0; i < 32; i++) {
+                      glVertex2f(x + b.r * h * std::cos(i * 6.2831853f / 32), y + b.r * h * std::sin(i * 6.2831853f / 32));
+                  }
+                  glEnd();
+                  glColor4f(1, .92f, .78f, .95f);
                   glLineWidth(h / 200);
                   glBegin(GL_LINES);
                   for (const char* p = b.shape; *p; p += 2) {
