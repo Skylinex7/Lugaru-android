@@ -1,68 +1,55 @@
-# Lugaru HD
+Lugaru Android
 
-[![build status](https://gitlab.com/osslugaru/lugaru/badges/master/build.svg)](https://gitlab.com/osslugaru/lugaru/commits/master)
+Lugaru HD adaptado para dispositivos Android.
 
-This repository holds the official development effort of the open source game
-Lugaru (and in particular of its HD version) for Linux, Mac OSX and Windows.
+Um port não oficial de Lugaru HD desenvolvido para levar o clássico jogo de ação da Wolfire Games aos dispositivos móveis.
 
-Developments from various forks have been integrated in the same code base in
-an attempt to get a unified game to further develop (e.g. with new features,
-new target platforms and new campaigns) and distribute.
+O projeto utiliza o código-fonte aberto original como base, buscando adaptar a interface, os controles e a experiência de jogo para telas sensíveis ao toque.
 
-This is the same game as the one distributed by Wolfire Games on
-[Lugaru HD's website](http://www.wolfire.com/lugaru), though this repository
-contains some further developments which are not (yet) featured in the
-commercial version.
+Sobre o projeto
 
-## Project links
+"Lugaru HD" (https://www.wolfire.com/lugaru) é um jogo de ação em terceira pessoa desenvolvido originalmente pela Wolfire Games.
 
-This project is community-driven and uses the following communication channels:
-- GitLab repository (including issues): https://gitlab.com/osslugaru/lugaru
-- Project website: https://osslugaru.gitlab.io
-- Mailing list: http://icculus.org/mailman/listinfo/lugaru
-- IRC channel: [#lugaru on Freenode](http://webchat.freenode.net/?channels=lugaru)
+Esta versão tem como objetivo preservar a identidade visual, a jogabilidade e as mecânicas originais, realizando as adaptações necessárias para dispositivos Android.
 
-## The game
+Capturas de tela
 
-Lugaru (pronounced Loo-GAH-roo) is a cross-platform third-person action game.
-The main character, Turner, is an anthropomorphic rebel bunny rabbit with
-impressive combat skills. In his quest to find those responsible for
-slaughtering his village, he uncovers a far-reaching conspiracy involving the
-corrupt leaders of the rabbit republic and the starving wolves from a nearby
-den. Turner takes it upon himself to fight against their plot and save his
-fellow rabbits from slavery.
+Imagens do projeto em execução no Android.
 
-## History
+Planos futuros
 
-Lugaru was originally developed by David Rosen of [Wolfire Games](http://www.wolfire.com)
-and was [open sourced in 2010](http://blog.wolfire.com/2010/05/Lugaru-goes-open-source).
-It was made cross-platform with the help of [Ryan C. Gordon](http://icculus.org).
+O projeto continuará recebendo melhorias, novidades e possíveis expansões de conteúdo.
 
-Various forks were made at that time, and the most interesting developments
-were put back together under the OSS Lugaru organization, originally on
-[Google Code](https://code.google.com/p/lugaru) and then on
-[Bitbucket](https://bitbucket.org/osslugaru/lugaru).
+Entre as ideias que pretendo explorar estão:
 
-This new repository on [GitLab](https://gitlab.com/osslugaru/lugaru) is run
-by the same team, and aims at revitalizing the development effort to clean
-things up, ensuring the code base builds and runs fine on all supported
-platforms, and easing the packaging of Lugaru in Linux distributions.
+- Novos conteúdos e possibilidades de jogo.
+- Melhorias na interface e nos controles.
+- Novas opções de personalização.
+- Possível implementação de modo cooperativo.
+- Possível modo PvP (jogador contra jogador).
+- Outras funcionalidades e novidades que possam ampliar a experiência no Android.
 
-Ideally, the updated code base could also be used to update the Lugaru HD
-version sold by Wolfire Games once proven better than the current commercial
-builds.
+A implementação de novos modos, especialmente cooperativo e PvP, dependerá da viabilidade técnica e das possibilidades oferecidas pela estrutura original do jogo.
 
-## Compiling
+Desenvolvimento
 
-See the `COMPILING.md` for compilation instructions on all supported
-platforms.
+Este é um projeto independente e não oficial, baseado no código-fonte aberto de Lugaru HD.
 
-## Licensing
+A intenção é expandir gradualmente o projeto, mantendo a essência do jogo original e explorando novas possibilidades para a plataforma Android.
 
-The source code is distributed under the GNU General Public License version 2
-or (at your option) any later version (GPLv2+).
+Créditos
 
-The assets (campaigns, graphical and audio assets, etc.) in the `Data` folder
-are distributed under the Creative Commons Attribution - Share Alike license,
-some in version 3.0 Unported (CC-BY-SA 3.0) and others in version 4.0
-International (CC-BY-SA 4.0) as described in the `CONTENT-LICENSE.txt` file.
+- Wolfire Games: desenvolvimento original de Lugaru.
+- David Rosen: criador original do jogo.
+- Comunidade Lugaru: código-fonte aberto e contribuições.
+- Lugaru Android: adaptação e desenvolvimento para Android.
+
+Licença
+
+Este projeto utiliza como base o código-fonte aberto de Lugaru HD.
+
+A distribuição e utilização devem respeitar as licenças originais do código e dos recursos do jogo. Consulte os arquivos de licença presentes no repositório.
+
+---
+
+Lugaru Android — Lugaru HD na palma da sua mão.
