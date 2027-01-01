@@ -126,6 +126,7 @@ jobs:
               return 1;
           }
           void touch_init();
+          void touch_camera();
           static void android_gl(SDL_Window* window)
           {
               touch_init();
@@ -248,6 +249,11 @@ jobs:
           sub('#ifndef WIN32\n    chdirToAppPath', '#if !defined(WIN32) && !defined(__ANDROID__)\n    chdirToAppPath')
           open(p,'w').write(s)
 
+          s=open('app/app/jni/game/Source/main.cpp').read()
+          sub('        sdlflags |= SDL_WINDOW_FULLSCREEN;\n    }\n', '        sdlflags |= SDL_WINDOW_FULLSCREEN;\n    }\n#ifdef __ANDROID__\n    sdlflags |= SDL_WINDOW_FULLSCREEN;\n#endif\n')
+          sub('    android_gl(sdlwindow);\n', '    android_gl(sdlwindow);\n    SDL_Delay(800); /* espera as barras sumirem */\n    SDL_PumpEvents();\n')
+          sub('                    // game\n                    DoUpdate();', '#ifdef __ANDROID__\n                    touch_camera();\n#endif\n                    // game\n                    DoUpdate();')
+          open('app/app/jni/game/Source/main.cpp','w').write(s)
           p='app/app/jni/game/Source/Utils/Input.cpp'
           s=open(p).read()
           sub('void Input::Tick()\n{\n', '#ifdef __ANDROID__\nvoid touch_tick(bool*, bool*);\n#endif\nvoid Input::Tick()\n{\n')
@@ -278,14 +284,20 @@ jobs:
 
           struct Button { float x, y, r; int key; const char* shape; };
           /* x em fracao da largura, y e raio em fracao da altura.
-             shape: pares de pontos (linhas) numa grade 0..4 */
+             shape: pares de pontos (linhas) numa grade 0..8 */
           static const Button buttons[] = {
-              { .90f, .76f, .12f, SDL_NUM_SCANCODES + SDL_BUTTON_LEFT, "04202044" "1333" },      /* A: atacar */
-              { .78f, .86f, .10f, SDL_SCANCODE_SPACE, "1030" "3033" "3324" "2413" },             /* J: pular */
-              { .80f, .60f, .09f, SDL_SCANCODE_LSHIFT, "3010" "1001" "0103" "0314" "1434" },     /* C: agachar */
-              { .93f, .50f, .08f, SDL_SCANCODE_E, "0004" "0030" "0222" "0434" },                 /* E: sacar arma */
-              { .93f, .30f, .08f, SDL_SCANCODE_Q, "1030" "3041" "4143" "4334" "3414" "1403" "0301" "0110" "2344" }, /* Q: arremessar */
-              { .50f, .09f, .06f, SDL_SCANCODE_ESCAPE, "1014" "3034" },                          /* pausa */
+              { .90f, .76f, .12f, SDL_NUM_SCANCODES + SDL_BUTTON_LEFT, /* espada */
+                "2571" "7163" "6336" "7161" "7172" "1447" "3517" },
+              { .78f, .86f, .10f, SDL_SCANCODE_SPACE, /* pular */
+                "4145" "4123" "4163" "1737" "5777" "1777" },
+              { .80f, .60f, .09f, SDL_SCANCODE_LSHIFT, /* agachar */
+                "1244" "4472" "1547" "4775" },
+              { .93f, .50f, .08f, SDL_SCANCODE_E, /* adaga */
+                "4032" "4052" "3235" "5255" "1565" "4548" "3858" },
+              { .93f, .30f, .08f, SDL_SCANCODE_Q, /* arremessar */
+                "2671" "7141" "7174" "0323" "0535" "5868" },
+              { .06f, .10f, .06f, SDL_SCANCODE_ESCAPE, "2127" "6167" },          /* pausa */
+              { .93f, .10f, .06f, SDL_SCANCODE_TAB, "1144" "4417" "4174" "7447" }, /* pular item */
           };
           static const int BUTTONS = sizeof(buttons) / sizeof(buttons[0]);
           static const float STICK_X = .16f, STICK_Y = .72f, STICK_R = .20f;
@@ -294,6 +306,7 @@ jobs:
           static Finger fingers[10];
           static bool tapped[BUTTONS];
           static int menuTap = 0;
+          static float camX = 0, camY = 0;
 
           static int watch(void*, SDL_Event* e)
           {
@@ -329,13 +342,20 @@ jobs:
               }
               if (!f) return 1;
               if (e->type == SDL_FINGERMOTION && f->role == 0 && !mainmenu) {
-                  deltah += (x - f->x) * 1.5f;
-                  deltav += (y - f->y) * 1.5f;
+                  camX += (x - f->x) * .4f;
+                  camY += (y - f->y) * .4f;
               }
               f->x = x;
               f->y = y;
               if (e->type == SDL_FINGERUP) f->role = -1;
               return 1;
+          }
+
+          void touch_camera()
+          {
+              deltah += camX;
+              deltav += camY;
+              camX = camY = 0;
           }
 
           void touch_init()
@@ -415,13 +435,13 @@ jobs:
               circle(STICK_X * w, STICK_Y * h, STICK_R * h, .18f);
               circle(STICK_X * w, STICK_Y * h, STICK_R * h * .35f, .35f);
               for (const Button& b : buttons) {
-                  float x = b.x * w, y = b.y * h, s = b.r * h / 4;
+                  float x = b.x * w, y = b.y * h, s = b.r * h / 7;
                   circle(x, y, b.r * h, .25f);
                   glColor4f(1, 1, 1, .9f);
                   glLineWidth(h / 200);
                   glBegin(GL_LINES);
                   for (const char* p = b.shape; *p; p += 2) {
-                      glVertex2f(x + (p[0] - '2') * s, y + (p[1] - '2') * s);
+                      glVertex2f(x + (p[0] - '4') * s, y + (p[1] - '4') * s);
                   }
                   glEnd();
               }
