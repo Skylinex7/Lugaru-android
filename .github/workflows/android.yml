@@ -266,8 +266,15 @@ jobs:
           #include <SDL.h>
           #include <cmath>
 
-          extern int mainmenu, mousecoordh, mousecoordv, kContextWidth, kContextHeight;
+          extern int mainmenu, kContextWidth, kContextHeight;
+          namespace Game {
           extern float deltah, deltav;
+          extern int mousecoordh, mousecoordv;
+          }
+          using Game::deltah;
+          using Game::deltav;
+          using Game::mousecoordh;
+          using Game::mousecoordv;
 
           struct Button { float x, y, r; int key; const char* shape; };
           /* x em fracao da largura, y e raio em fracao da altura.
