@@ -489,8 +489,231 @@ jobs:
            'std::string("Tap attack when you are near an enemy.")'),
           ('    string = "Press \'tab\' to skip to the next item.";', '#ifdef __ANDROID__\n    return;\n#endif\n    string = "Press \'tab\' to skip to the next item.";'),
           ])
+
+          # HUD: vida moderna, placar e mapa ajustaveis no editor
+          patch('GameDraw.cpp', [
+          ('extern bool showdamagebar;\n', '''extern bool showdamagebar;
+          #ifdef __ANDROID__
+          extern bool touch_showbar, touch_showmap;
+          extern float touch_hp[3];
+          void touch_hud(int which, float* v);
+          #endif
+          '''),
+          ('text->glPrintOutlined(1, 0, 0, 1, 1024 / 40, 768 / 16 + 768 * 14 / 16, string, 1, 1.5, 1024, 768);\n                if (showdamagebar) {\n', '''#ifdef __ANDROID__
+                          {
+                              float v[4];
+                              touch_hud(1, v);
+                              float k = v[2] / .045f;
+                              text->glPrintOutlined(.96f, .9f, .8f, v[3] > 1 ? 1 : v[3], 1024 * v[0] - string.size() * 7.5f * k,
+                                                    768 * (1 - v[1]) - 8 * k, string, 1, 1.5f * k, 1024, 768);
+                          }
+                          if (showdamagebar) {
+                              float total = Person::players[0]->damagetolerance;
+                              touch_hp[0] = Person::players[0]->damage / total;
+                              touch_hp[1] = Person::players[0]->bloodloss / total;
+                              touch_hp[2] = Person::players[0]->permanentdamage / total;
+                              touch_showbar = true;
+                          }
+                          if (false) { /* barra antiga */
+          #else
+                          text->glPrintOutlined(1, 0, 0, 1, 1024 / 40, 768 / 16 + 768 * 14 / 16, string, 1, 1.5, 1024, 768);
+                          if (showdamagebar) {
+          #endif
+          '''),
+          ('glScalef((float)screenwidth / 2, (float)screenwidth / 2, 1);\n            glTranslatef(1.75, .25, 0);\n', '''#ifdef __ANDROID__
+                      float mapa[4];
+                      touch_hud(2, mapa);
+                      touch_showmap = true;
+                      glTranslatef(mapa[0] * screenwidth, (1 - mapa[1]) * screenheight, 0);
+                      glScalef(mapa[2] * screenheight / .257f, mapa[2] * screenheight / .257f, 1);
+          #else
+                      glScalef((float)screenwidth / 2, (float)screenwidth / 2, 1);
+                      glTranslatef(1.75, .25, 0);
+          #endif
+          '''),
+          ('float opac = .7;\n', '''#ifdef __ANDROID__
+                      float opac = .8f * mapa[3];
+          #else
+                      float opac = .7;
+          #endif
+          '''),
+          ])
+          patch('Menu/Menu.cpp', [('"Damage Bar: On" : "Damage Bar: Off"', '"Health Bar: On" : "Health Bar: Off"')])
           PY3
           python3 port3.py
+          cat > port5.py <<'PY5'
+          # traducao para portugues (sem acentos: a fonte do jogo nao tem)
+          import re
+          base = 'app/app/jni/game/Source/'
+
+          MENU = {
+              'LOCKED': 'TRAVADO', 'Score ': 'Pontos ', 'Resolution: ': 'Resolucao: ',
+              'Fullscreen: On': 'Tela cheia: Sim', 'Fullscreen: Off': 'Tela cheia: Nao',
+              'Detail: Low': 'Detalhes: Baixo', 'Detail: Medium': 'Detalhes: Medio', 'Detail: High': 'Detalhes: Alto',
+              'Blood: Off': 'Sangue: Nao', 'Blood: On, low detail': 'Sangue: Sim, simples',
+              'Blood: On, high detail (slower)': 'Sangue: Sim, detalhado (mais lento)',
+              'Blur Effects: Enabled (less compatible)': 'Desfoque: Ligado (menos compativel)',
+              'Blur Effects: Disabled (more compatible)': 'Desfoque: Desligado (mais compativel)',
+              'Decals: Enabled (slower)': 'Marcas: Ligadas (mais lento)', 'Decals: Disabled': 'Marcas: Desligadas',
+              'Music: Enabled': 'Musica: Ligada', 'Music: Disabled': 'Musica: Desligada',
+              'Invert mouse: Yes': 'Inverter camera: Sim', 'Invert mouse: No': 'Inverter camera: Nao',
+              'Mouse Speed: ': 'Sensibilidade: ', 'Volume: ': 'Volume: ',
+              'Health Bar: On': 'Barra de vida: Sim', 'Health Bar: Off': 'Barra de vida: Nao',
+              'Back': 'Voltar', 'Back (some changes take effect next time Lugaru is opened)': 'Voltar (parte das mudancas vale ao reabrir o jogo)',
+              'PAUSED': 'PAUSA', 'Resume': 'Continuar', 'Options': 'Opcoes', 'End Game': 'Sair da fase',
+              '-Configure Controls-': '-Configurar controles-', '-Configure Stereo -': '-Configurar estereo-',
+              'Edit HUD and controls': 'Editar HUD e controles', 'OPTIONS': 'OPCOES',
+              'Video': 'Video', 'Audio': 'Audio', 'Game': 'Jogo', 'Controls': 'Controles',
+              'Tutorial': 'Tutorial', 'Challenge': 'Desafios', 'Delete User': 'Apagar perfil', 'Main Menu': 'Menu principal',
+              'Change User': 'Trocar perfil', 'Campaign : ': 'Campanha : ',
+              'Are you sure you want to delete this user?': 'Tem certeza de que quer apagar este perfil?',
+              'Yes': 'Sim', 'No': 'Nao', 'New User': 'Novo perfil', 'No More Users': 'Limite de perfis',
+              'Easier': 'Facil', 'Difficult': 'Dificil', 'Insane': 'Insano', 'Level ': 'Fase ',
+              '             High Score      Best Time': '             Recorde         Melhor tempo',
+              'CHALLENGE': 'DESAFIOS', 'Your score:         ': 'Sua pontuacao:      ', 'Highest score:      ': 'Recorde:            ',
+          }
+
+          p = base + 'Menu/Menu.cpp'
+          lines = open(p).read().split('\n')
+          for i, l in enumerate(lines):
+              if l.lstrip().startswith('#'):
+                  continue
+              if re.search(r'addButton|addLabel|setText|\.text\b|score|string\(|sbuf|name', l):
+                  lines[i] = re.sub(r'"([^"\\]*)"', lambda m: '"' + MENU.get(m.group(1), m.group(1)) + '"', l)
+          open(p, 'w').write('\n'.join(lines))
+
+          s = open(base + 'GameDraw.cpp').read().replace('"Loading..."', '"Carregando..."')
+          open(base + 'GameDraw.cpp', 'w').write(s)
+
+          # tutorial: uma linha por instrucao, na ordem do jogo, falando dos botoes na tela
+          T = '''Bem-vindo ao treinamento do Lugaru!
+          MOVIMENTOS BASICOS:
+          Arraste o dedo na tela para girar a camera.
+          Use o direcional para andar.
+          +
+          +
+          +
+          Os movimentos seguem a direcao da camera.
+          Toque no botao de Pulo.
+          Segure para pular mais alto.
+          Toque em Agachar.
+          Agachado, arraste o botao para cima: pulo alto.
+          Correndo, toque em Agachar para rolar.
+          Agachado, voce pode andar sem fazer barulho
+          usando o direcional.
+          Solte Agachar enquanto anda e continue no direcional
+          para correr como um animal.
+          MOVIMENTOS AVANCADOS:
+          Ao pular numa parede, segure Pulo de novo
+          no impacto para saltar pela parede.
+          Use o direcional para pressionar contra a parede.
+          No ar, toque em Agachar para dar um mortal.
+          Saltos e mortais confundem os inimigos.
+          COMBATE BASICO:
+          Agora ha um inimigo imaginario
+          no meio da area de treino.
+          Toque em Ataque perto de um inimigo.
+          Parado perto dele, voce da um soco.
+          Bem perto, sai um soco fraco.
+          O soco fraco e otimo para comecar combos.
+          Atacar correndo da um chute giratorio.
+          E um dos seus golpes mais fortes no chao.
+          Use o botao de Rasteira para derrubar o inimigo.
+          E um golpe muito rapido e facil de continuar.
+          Com o inimigo no chao, cause mais dano
+          correndo e chutando por cima dele.
+          (Derrube-o antes com uma rasteira)
+          Seu golpe mais forte e a voadora.
+          Corra ate o inimigo segurando Ataque e aperte Pulo,
+          ou arraste o botao de Pulo para a esquerda.
+          No tempo certo, este golpe e devastador.
+          Mesmo fora do tempo, ele derruba o inimigo.
+          Tente a voadora no inimigo imaginario de novo.
+          Tente a voadora no inimigo imaginario.
+          Se chegar por tras sem ser visto, voce pode
+          matar na hora. Chegue perto deste inimigo
+          e ataque.
+          Outro golpe importante e o chute da parede.
+          Com o inimigo perto de uma parede, salte nela
+          e segure Ataque no impacto.
+          Derrube inimigos correndo como animal
+          e tocando em Pulo ou Ataque.
+          Otimo quando eles estao fugindo.
+          Esquive puxando para tras e atacando. E essencial
+          contra espadas e outras armas longas.
+          CONTRA-ATAQUES
+          Agora o inimigo pode reverter seus ataques.
+          Ao atacar, o inimigo as vezes
+          segura seu golpe e usa contra voce. Segure
+          Agachar depois de atacar para escapar.
+          Escape de mais duas reversoes seguidas.
+          Muito bem!
+          Para reverter um ataque, toque em Agachar
+          durante o golpe do inimigo. Fique bem perto dele,
+          principalmente se ele estiver armado.
+          +O inimigo vai atacar em " + to_string(int(maxtime - stagetime)) + " segundos.
+          Os ataques deste inimigo imaginario
+          vao aparecer destacados.
+          Reverta tres ataques!
+          Reverta mais dois ataques!
+          Reverta mais um ataque!
+          Excelente!
+          +Agora lute por mais " + to_string(int(maxtime - stagetime)) + " segundos.
+          +Dano causado: " + to_string(int(damagedealt))
+          +Dano recebido: " + to_string(int(damagetaken))
+          ARMAS:
+          Agora ha uma faca imaginaria
+          no centro da area de treino.
+          Fique, role ou pule em cima da faca
+          e toque no botao Pegar.
+          Para largar, arraste o botao Agachar para baixo.
+          Use o botao da Mao para guardar ou sacar a arma.
+          As vezes e melhor deixar guardada
+          para o inimigo nao tomar de voce.
+          A faca e a menor arma e a mais leve.
+          Voce pode sacar ou guardar parado, agachado,
+          correndo ou no meio de um mortal.
+          Com armas, os ataques sao iguais aos sem armas,
+          mas laminas causam dano permanente, e nao
+          o dano passageiro de punhos e pes.
+          O inimigo pegou sua faca!
+          Reverta dois ataques de faca.
+          Reverta mais um ataque de faca.
+          Agora ele tem uma espada!
+          A espada alcanca mais que seus bracos,
+          entao chegue perto para reverter o golpe.
+          Armas longas tambem servem para defesa;
+          apare os golpes tocando em Ataque
+          na hora certa. Tente aparar o ataque do inimigo!
+          O bastao e como a espada, mas tem dois golpes.
+          A pancada parada e rapida e eficiente, e o giro
+          correndo e mais lento e mais forte.
+          De frente para o inimigo, toque em Arremessar.
+          Da para arremessar a faca durante um mortal,
+          mas a mira fica ruim.
+          Voce aprendeu tudo o que o treino ensina.
+          O resto so com a experiencia!
+          Saia da area de treino para voltar ao menu.'''.split('\n')
+
+          p = base + 'Tutorial.cpp'
+          s = open(p).read()
+          ini = s.index('"Welcome to the Lugaru')
+          ini = s.rfind('\n', 0, ini) + 1
+          fim = s.index("\"Press 'tab'")
+          trecho = s[ini:fim]
+          alvos = list(re.finditer(r'(string[23]?) (\+?=) (?!" ";)([^\n]*);', trecho))
+          assert len(alvos) == len(T), (len(alvos), len(T))
+          for m, t in list(zip(alvos, T))[::-1]:
+              if t == '+':
+                  novo = ''
+              elif t.startswith('+'):
+                  novo = m.group(1) + ' = "' + t[1:] + (';' if t.endswith(')') else '";')
+              else:
+                  novo = m.group(1) + ' = "' + t + '";'
+              trecho = trecho[:m.start()] + novo + trecho[m.end():]
+          open(p, 'w').write(s[:ini] + trecho + s[fim:])
+          PY5
+          python3 port5.py
           cat > $J/game/Source/touch.cpp <<'TOUCH'
           /* Controles de toque de teste */
           #if defined(__ANDROID__) || defined(PORT)
@@ -501,6 +724,7 @@ jobs:
 
           extern int mainmenu, kContextWidth, kContextHeight;
           namespace Game {
+          extern bool gameon;
           extern float deltah, deltav;
           extern int mousecoordh, mousecoordv;
           }
@@ -529,6 +753,10 @@ jobs:
                 "2134" "3466" "6676" "1436" "3658" "5878" "7867" "7877" },
               { .62f, .58f, .105f, -2, /* pegar arma: so aparece em cima dela */
                 "4145" "2345" "6345" "1757" "5666" "3626" },
+              /* HUD (so se move no editor): vida, placar e mapa */
+              { .170f, .085f, .055f, -3, "" },
+              { .085f, .185f, .045f, -3, "" },
+              { .095f, .320f, .110f, -3, "" },
           };
           static const int BUTTONS = sizeof(buttons) / sizeof(buttons[0]);
           static float STICK_X = .124f, STICK_Y = .66f, STICK_R = .225f;
@@ -604,7 +832,14 @@ jobs:
 
           bool touch_sweep = false; /* lido pelo GameTick */
           bool touch_canpick = false; /* escrito pelo GameTick */
-          static const int PICK = 8, JUMP = 1, CROUCH = 2;
+          static const int PICK = 8, HUD = 9, JUMP = 1, CROUCH = 2;
+          bool touch_showbar = false, touch_showmap = false; /* ligados pelo GameDraw */
+          float touch_hp[3]; /* dano, sangramento, dano permanente (0..1) */
+          void touch_hud(int which, float* v)
+          {
+              const Button& b = buttons[HUD + which];
+              v[0] = b.x; v[1] = b.y; v[2] = b.r; v[3] = b.op;
+          }
           struct Finger { SDL_FingerID id; int role; float x, y, x0, y0; int extra; }; /* role: -1 livre, 0 camera, 1 direcional, 2+ botao */
           static Finger fingers[10];
           static bool tapped[BUTTONS];
@@ -645,7 +880,7 @@ jobs:
                   } else {
                       if (std::hypot(x - STICK_X * w, y - STICK_Y * h) < STICK_R * h * 1.4f) f->role = 1;
                       for (int i = 0; i < BUTTONS; i++) {
-                          if ((i != PICK || touch_canpick) &&
+                          if (i < HUD && (i != PICK || touch_canpick) &&
                               std::hypot(x - buttons[i].x * w, y - buttons[i].y * h) < buttons[i].r * h) {
                               f->role = 2 + i;
                               tapped[i] = true;
@@ -809,6 +1044,56 @@ jobs:
               }
           }
 
+          static void quad(float x0, float x1, float y0, float y1, float skew,
+                           float r, float g, float b, float a)
+          {
+              glColor4f(r, g, b, a);
+              glBegin(GL_QUADS);
+              glVertex2f(x0 + skew, y0);
+              glVertex2f(x1 + skew, y0);
+              glVertex2f(x1, y1);
+              glVertex2f(x0, y1);
+              glEnd();
+          }
+
+          /* barra de vida inclinada com o rosto do coelho */
+          static void life_bar(Texture& atlas, float h, float dmg, float blood, float perm, bool marked)
+          {
+              const Button& b = buttons[HUD];
+              float size = b.r * h, a = std::fmin(1.f, b.op);
+              float cx = b.x * kContextWidth, cy = b.y * h;
+              float x0 = cx - size * 4, x1 = cx + size * 5, y0 = cy - size * .34f, y1 = cy + size * .34f;
+              float skew = size * .45f, e = size * .1f;
+              float left = 1 - std::fmin(1.f, std::fmax(dmg, blood));
+              quad(x0 - e, x1 + e, y0 - e, y1 + e, skew, .9f, .84f, .72f, .9f * a);
+              quad(x0, x1, y0, y1, skew, .06f, .04f, .04f, .95f * a);
+              if (left > 0) {
+                  float glow = left < .3f ? .25f + .2f * std::sin(SDL_GetTicks() * .01f) : 0;
+                  float end = x0 + (x1 - x0) * left;
+                  quad(x0, end, y0, y1, skew, .82f + glow * .5f, .07f + glow, .05f, a);
+                  quad(x0, end, y0, cy, skew * .5f, 1, .45f, .35f, .35f * a);
+              }
+              perm = std::fmin(1.f, std::fmax(0.f, perm));
+              quad(x1 - (x1 - x0) * perm, x1, y0, y1, skew, .32f, .28f, .27f, a);
+              for (int i = 1; i < 5; i++) {
+                  float x = x0 + (x1 - x0) * i / 5;
+                  quad(x, x + e * .6f, y0, y1, skew, .02f, .01f, .01f, .8f * a);
+              }
+              static const int FACE[] = { 512, 0, 256 };
+              sprite(atlas, x0 - size * .35f, cy, size * 1.15f, FACE, a, marked);
+          }
+
+          static void ring(float x, float y, float r, float alpha, bool marked)
+          {
+              if (marked) glColor4f(1, .9f, .1f, 1);
+              else glColor4f(.9f, .84f, .72f, .6f * alpha);
+              glBegin(GL_LINE_LOOP);
+              for (int i = 0; i < 48; i++) {
+                  glVertex2f(x + r * std::cos(i * 6.2831853f / 48), y + r * std::sin(i * 6.2831853f / 48));
+              }
+              glEnd();
+          }
+
           void touch_draw()
           {
               float w = (float)kContextWidth, h = (float)kContextHeight;
@@ -831,7 +1116,8 @@ jobs:
               glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
               glLineWidth(h / 180);
-              if (mainmenu && !editing) {
+              if (!mainmenu && !Game::gameon && !editing) {
+              } else if (mainmenu && !editing) {
                   if (mainmenu == 1 || mainmenu == 2) icon(GEAR_X * w, GEAR_Y * h, GEAR_R * h, GEAR_SHAPE, 1, false);
               } else {
                   if (editing) {
@@ -848,6 +1134,24 @@ jobs:
                       loaded = true;
                   }
                   static const int BASE[] = { 0, 0, 512 }, KNOB[] = { 512, 0, 256 };
+                  const Button& map = buttons[HUD + 2];
+                  if (editing) {
+                      life_bar(atlas, h, .3f, 0, .1f, sel == HUD);
+                      const Button& sc = buttons[HUD + 1]; /* amostra do placar */
+                      for (int n = 0; n < 6; n++) {
+                          float cw = sc.r * h * .6f, x = sc.x * w + (n - 3) * cw * 1.3f;
+                          quad(x, x + cw, sc.y * h - cw * .7f, sc.y * h + cw * .7f, cw * .2f,
+                               .96f, .9f, .8f, std::fmin(1.f, sc.op));
+                      }
+                      if (sel == HUD + 1) ring(sc.x * w, sc.y * h, sc.r * h * 1.5f, 1, true);
+                      circle(map.x * w, map.y * h, map.r * h, .6f * map.op);
+                      ring(map.x * w, map.y * h, map.r * h, map.op, sel == HUD + 2);
+                      circle(map.x * w, map.y * h, map.r * h * .08f, 1);
+                  } else if (!mainmenu) {
+                      if (touch_showbar) life_bar(atlas, h, touch_hp[0], touch_hp[1], touch_hp[2], false);
+                      if (touch_showmap) ring(map.x * w, map.y * h, map.r * h, map.op, false);
+                  }
+                  touch_showbar = touch_showmap = false;
                   float sx = STICK_X * w, sy = STICK_Y * h, sr = STICK_R * h;
                   float kx = 0, ky = 0; /* o miolo acompanha o dedo */
                   for (const Finger& f : fingers) {
@@ -859,7 +1163,7 @@ jobs:
                   sprite(atlas, sx + kx, sy + ky, sr * .47f, KNOB, stickOp, false);
                   for (int i = 0; i < BUTTONS; i++) {
                       const Button& b = buttons[i];
-                      if (i == PICK && !touch_canpick && !editing) continue;
+                      if (i >= HUD || (i == PICK && !touch_canpick && !editing)) continue;
                       if (i < PICK && CELL[i][2]) sprite(atlas, b.x * w, b.y * h, b.r * h, CELL[i], b.op, editing && sel == i);
                       else icon(b.x * w, b.y * h, b.r * h, b.shape, b.op, editing && sel == i);
                   }
@@ -878,8 +1182,8 @@ jobs:
           (cd $A && find Data -type f > files.txt)
           sed -i 's/android:name="SDLActivity"/android:name="SDLActivity" android:screenOrientation="sensorLandscape"/' app/app/src/main/AndroidManifest.xml
           sed -i 's/>Game</>Lugaru</' app/app/src/main/res/values/strings.xml
-          # icone: coelho e lua da arte do menu
           command -v convert >/dev/null || { sudo apt-get update; sudo apt-get install -y imagemagick; }
+          # icone: coelho e lua da arte do menu
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             mkdir -p app/app/src/main/res/mipmap-${d%:*}
             convert $J/game/.github/workflows/fundo.jpg -crop 760x760+1540+30 +repage -resize ${d#*:}x${d#*:} app/app/src/main/res/mipmap-${d%:*}/ic_launcher.png
