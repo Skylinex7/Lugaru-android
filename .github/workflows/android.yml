@@ -542,33 +542,33 @@ jobs:
           PY3
           python3 port3.py
           cat > port5.py <<'PY5'
-          # traducao para portugues (sem acentos: a fonte do jogo nao tem)
+          # traducao para portugues
           import re
           base = 'app/app/jni/game/Source/'
 
           MENU = {
-              'LOCKED': 'TRAVADO', 'Score ': 'Pontos ', 'Resolution: ': 'Resolucao: ',
-              'Fullscreen: On': 'Tela cheia: Sim', 'Fullscreen: Off': 'Tela cheia: Nao',
-              'Detail: Low': 'Detalhes: Baixo', 'Detail: Medium': 'Detalhes: Medio', 'Detail: High': 'Detalhes: Alto',
-              'Blood: Off': 'Sangue: Nao', 'Blood: On, low detail': 'Sangue: Sim, simples',
+              'LOCKED': 'TRAVADO', 'Score ': 'Pontos ', 'Resolution: ': 'Resolução: ',
+              'Fullscreen: On': 'Tela cheia: Sim', 'Fullscreen: Off': 'Tela cheia: Não',
+              'Detail: Low': 'Detalhes: Baixo', 'Detail: Medium': 'Detalhes: Médio', 'Detail: High': 'Detalhes: Alto',
+              'Blood: Off': 'Sangue: Não', 'Blood: On, low detail': 'Sangue: Sim, simples',
               'Blood: On, high detail (slower)': 'Sangue: Sim, detalhado (mais lento)',
-              'Blur Effects: Enabled (less compatible)': 'Desfoque: Ligado (menos compativel)',
-              'Blur Effects: Disabled (more compatible)': 'Desfoque: Desligado (mais compativel)',
+              'Blur Effects: Enabled (less compatible)': 'Desfoque: Ligado (menos compatível)',
+              'Blur Effects: Disabled (more compatible)': 'Desfoque: Desligado (mais compatível)',
               'Decals: Enabled (slower)': 'Marcas: Ligadas (mais lento)', 'Decals: Disabled': 'Marcas: Desligadas',
-              'Music: Enabled': 'Musica: Ligada', 'Music: Disabled': 'Musica: Desligada',
-              'Invert mouse: Yes': 'Inverter camera: Sim', 'Invert mouse: No': 'Inverter camera: Nao',
+              'Music: Enabled': 'Música: Ligada', 'Music: Disabled': 'Música: Desligada',
+              'Invert mouse: Yes': 'Inverter câmera: Sim', 'Invert mouse: No': 'Inverter câmera: Não',
               'Mouse Speed: ': 'Sensibilidade: ', 'Volume: ': 'Volume: ',
-              'Health Bar: On': 'Barra de vida: Sim', 'Health Bar: Off': 'Barra de vida: Nao',
-              'Back': 'Voltar', 'Back (some changes take effect next time Lugaru is opened)': 'Voltar (parte das mudancas vale ao reabrir o jogo)',
-              'PAUSED': 'PAUSA', 'Resume': 'Continuar', 'Options': 'Opcoes', 'End Game': 'Sair da fase',
-              '-Configure Controls-': '-Configurar controles-', '-Configure Stereo -': '-Configurar estereo-',
-              'Edit HUD and controls': 'Editar HUD e controles', 'OPTIONS': 'OPCOES',
-              'Video': 'Video', 'Audio': 'Audio', 'Game': 'Jogo', 'Controls': 'Controles',
+              'Health Bar: On': 'Barra de vida: Sim', 'Health Bar: Off': 'Barra de vida: Não',
+              'Back': 'Voltar', 'Back (some changes take effect next time Lugaru is opened)': 'Voltar (parte das mudanças vale ao reabrir o jogo)',
+              'PAUSED': 'PAUSA', 'Resume': 'Continuar', 'Options': 'Opções', 'End Game': 'Sair da fase',
+              '-Configure Controls-': '-Configurar controles-', '-Configure Stereo -': '-Configurar estéreo-',
+              'Edit HUD and controls': 'Editar HUD e controles', 'OPTIONS': 'OPÇÕES',
+              'Video': 'Video', 'Áudio': 'Áudio', 'Game': 'Jogo', 'Controls': 'Controles',
               'Tutorial': 'Tutorial', 'Challenge': 'Desafios', 'Delete User': 'Apagar perfil', 'Main Menu': 'Menu principal',
               'Change User': 'Trocar perfil', 'Campaign : ': 'Campanha : ',
               'Are you sure you want to delete this user?': 'Tem certeza de que quer apagar este perfil?',
-              'Yes': 'Sim', 'No': 'Nao', 'New User': 'Novo perfil', 'No More Users': 'Limite de perfis',
-              'Easier': 'Facil', 'Difficult': 'Dificil', 'Insane': 'Insano', 'Level ': 'Fase ',
+              'Yes': 'Sim', 'No': 'Não', 'New User': 'Novo perfil', 'No More Users': 'Limite de perfis',
+              'Easier': 'Fácil', 'Difficult': 'Difícil', 'Insane': 'Insano', 'Level ': 'Fase ',
               '             High Score      Best Time': '             Recorde         Melhor tempo',
               'CHALLENGE': 'DESAFIOS', 'Your score:         ': 'Sua pontuacao:      ', 'Highest score:      ': 'Recorde:            ',
           }
@@ -587,50 +587,50 @@ jobs:
 
           # tutorial: uma linha por instrucao, na ordem do jogo, falando dos botoes na tela
           T = '''Bem-vindo ao treinamento do Lugaru!
-          MOVIMENTOS BASICOS:
-          Arraste o dedo na tela para girar a camera.
+          MOVIMENTOS BÁSICOS:
+          Arraste o dedo na tela para girar a câmera.
           Use o direcional para andar.
           +
           +
           +
-          Os movimentos seguem a direcao da camera.
-          Toque no botao de Pulo.
+          Os movimentos seguem a direção da câmera.
+          Toque no botão de Pulo.
           Segure para pular mais alto.
           Toque em Agachar.
-          Agachado, arraste o botao para cima: pulo alto.
+          Agachado, arraste o botão para cima: pulo alto.
           Correndo, toque em Agachar para rolar.
-          Agachado, voce pode andar sem fazer barulho
+          Agachado, você pode andar sem fazer barulho
           usando o direcional.
           Solte Agachar enquanto anda e continue no direcional
           para correr como um animal.
-          MOVIMENTOS AVANCADOS:
+          MOVIMENTOS AVANÇADOS:
           Ao pular numa parede, segure Pulo de novo
           no impacto para saltar pela parede.
           Use o direcional para pressionar contra a parede.
           No ar, toque em Agachar para dar um mortal.
           Saltos e mortais confundem os inimigos.
-          COMBATE BASICO:
-          Agora ha um inimigo imaginario
-          no meio da area de treino.
+          COMBATE BÁSICO:
+          Agora há um inimigo imaginário
+          no meio da área de treino.
           Toque em Ataque perto de um inimigo.
-          Parado perto dele, voce da um soco.
+          Parado perto dele, você da um soco.
           Bem perto, sai um soco fraco.
-          O soco fraco e otimo para comecar combos.
-          Atacar correndo da um chute giratorio.
-          E um dos seus golpes mais fortes no chao.
-          Use o botao de Rasteira para derrubar o inimigo.
-          E um golpe muito rapido e facil de continuar.
-          Com o inimigo no chao, cause mais dano
+          O soco fraco e ótimo para comecar combos.
+          Atacar correndo da um chute giratório.
+          É um dos seus golpes mais fortes no chão.
+          Use o botão de Rasteira para derrubar o inimigo.
+          É um golpe muito rápido e fácil de continuar.
+          Com o inimigo no chão, cause mais dano
           correndo e chutando por cima dele.
           (Derrube-o antes com uma rasteira)
           Seu golpe mais forte e a voadora.
-          Corra ate o inimigo segurando Ataque e aperte Pulo,
-          ou arraste o botao de Pulo para a esquerda.
-          No tempo certo, este golpe e devastador.
+          Corra até o inimigo segurando Ataque e aperte Pulo,
+          ou arraste o botão de Pulo para a esquerda.
+          No tempo certo, este golpe é devastador.
           Mesmo fora do tempo, ele derruba o inimigo.
-          Tente a voadora no inimigo imaginario de novo.
-          Tente a voadora no inimigo imaginario.
-          Se chegar por tras sem ser visto, voce pode
+          Tente a voadora no inimigo imaginário de novo.
+          Tente a voadora no inimigo imaginário.
+          Se chegar por tras sem ser visto, você pode
           matar na hora. Chegue perto deste inimigo
           e ataque.
           Outro golpe importante e o chute da parede.
@@ -638,23 +638,23 @@ jobs:
           e segure Ataque no impacto.
           Derrube inimigos correndo como animal
           e tocando em Pulo ou Ataque.
-          Otimo quando eles estao fugindo.
-          Esquive puxando para tras e atacando. E essencial
+          Ótimo quando eles estao fugindo.
+          Esquive puxando para tras e atacando. É essencial
           contra espadas e outras armas longas.
           CONTRA-ATAQUES
           Agora o inimigo pode reverter seus ataques.
-          Ao atacar, o inimigo as vezes
-          segura seu golpe e usa contra voce. Segure
+          Ao atacar, o inimigo às vezes
+          segura seu golpe e usa contra você. Segure
           Agachar depois de atacar para escapar.
-          Escape de mais duas reversoes seguidas.
+          Escape de mais duas reversões seguidas.
           Muito bem!
           Para reverter um ataque, toque em Agachar
           durante o golpe do inimigo. Fique bem perto dele,
           principalmente se ele estiver armado.
           +O inimigo vai atacar em " + to_string(int(maxtime - stagetime)) + " segundos.
-          Os ataques deste inimigo imaginario
-          vao aparecer destacados.
-          Reverta tres ataques!
+          Os ataques deste inimigo imaginário
+          vão aparecer destacados.
+          Reverta três ataques!
           Reverta mais dois ataques!
           Reverta mais um ataque!
           Excelente!
@@ -662,38 +662,38 @@ jobs:
           +Dano causado: " + to_string(int(damagedealt))
           +Dano recebido: " + to_string(int(damagetaken))
           ARMAS:
-          Agora ha uma faca imaginaria
-          no centro da area de treino.
+          Agora há uma faca imaginária
+          no centro da área de treino.
           Fique, role ou pule em cima da faca
-          e toque no botao Pegar.
-          Para largar, arraste o botao Agachar para baixo.
-          Use o botao da Mao para guardar ou sacar a arma.
-          As vezes e melhor deixar guardada
-          para o inimigo nao tomar de voce.
-          A faca e a menor arma e a mais leve.
-          Voce pode sacar ou guardar parado, agachado,
+          e toque no botão Pegar.
+          Para largar, arraste o botão Agachar para baixo.
+          Use o botão da Mão para guardar ou sacar a arma.
+          Às vezes é melhor deixar guardada
+          para o inimigo nao tomar de você.
+          A faca é a menor arma e a mais leve.
+          Você pode sacar ou guardar parado, agachado,
           correndo ou no meio de um mortal.
           Com armas, os ataques sao iguais aos sem armas,
-          mas laminas causam dano permanente, e nao
-          o dano passageiro de punhos e pes.
+          mas lâminas causam dano permanente, e não
+          o dano passageiro de punhos e pés.
           O inimigo pegou sua faca!
           Reverta dois ataques de faca.
           Reverta mais um ataque de faca.
           Agora ele tem uma espada!
-          A espada alcanca mais que seus bracos,
-          entao chegue perto para reverter o golpe.
-          Armas longas tambem servem para defesa;
+          A espada alcança mais que seus braços,
+          então chegue perto para reverter o golpe.
+          Armas longas também servem para defesa;
           apare os golpes tocando em Ataque
           na hora certa. Tente aparar o ataque do inimigo!
-          O bastao e como a espada, mas tem dois golpes.
-          A pancada parada e rapida e eficiente, e o giro
+          O bastão é como a espada, mas tem dois golpés.
+          A pancada parada e rápida e eficiente, e o giro
           correndo e mais lento e mais forte.
           De frente para o inimigo, toque em Arremessar.
-          Da para arremessar a faca durante um mortal,
+          Dá para arremessar a faca durante um mortal,
           mas a mira fica ruim.
-          Voce aprendeu tudo o que o treino ensina.
-          O resto so com a experiencia!
-          Saia da area de treino para voltar ao menu.'''.split('\n')
+          Você aprendeu tudo o que o treino ensina.
+          O resto só com a experiência!
+          Saia da área de treino para voltar ao menu.'''.split('\n')
 
           p = base + 'Tutorial.cpp'
           s = open(p).read()
@@ -712,8 +712,864 @@ jobs:
                   novo = m.group(1) + ' = "' + t + '";'
               trecho = trecho[:m.start()] + novo + trecho[m.end():]
           open(p, 'w').write(s[:ini] + trecho + s[fim:])
+
+          t = open(base + 'Tutorial.cpp').read()
+          for v in ('string3', 'string2', 'string'):
+              t = t.replace('7.6 * %s.size()' % v, '7.6 * (float)letras(%s)' % v)
+          i = t.index('void Tutorial::')
+          t = t[:i] + '''static int letras(const std::string& s)
+          {
+              int n = 0;
+              for (unsigned char c : s) n += (c & 0xC0) != 0x80;
+              return n;
+          }
+
+          ''' + t[i:]
+          open(base + 'Tutorial.cpp', 'w').write(t)
           PY5
           python3 port5.py
+          cat > port6.py <<'PY6'
+          # acentos no texto do jogo e traducao das falas, legendas e premios
+          import json, glob, re, textwrap
+          base = 'app/app/jni/game/Source/'
+
+          def troca(path, a, b, n=1):
+              s = open(path).read()
+              assert s.count(a) >= 1, (path, a)
+              open(path, 'w').write(s.replace(a, b) if n == 0 else s.replace(a, b, n))
+
+          # a fonte so tem ASCII: letra acentuada = letra + sinal desenhado por cima
+          troca(base + 'Graphic/Text.cpp', '    glCallLists(end - start, GL_BYTE, &string[start]); // Write The Text To The Screen\n', """    {
+                  GLuint lista = base - 32 + (128 * set) + offset;
+                  float passo = (128 * set + offset) < 224 ? 10.f : 8.f;
+                  for (int i = start; i < end && i < (int)string.size(); i++) {
+                      unsigned char c = string[i];
+                      if (c < 128) {
+                          if (c >= 32) glCallList(lista + c);
+                          continue;
+                      }
+                      if (c != 0xC3 || i + 1 >= end) continue;
+                      unsigned char d = (unsigned char)string[++i] | 0x20; /* minuscula */
+                      bool grande = ((unsigned char)string[i] & 0x20) == 0;
+                      char letra = 0, sinal = 0;
+                      float dy = 0;
+                      switch (d) {
+                          case 0xA0: letra = 'a'; sinal = '`'; dy = 4; break;
+                          case 0xA1: letra = 'a'; sinal = '\\''; dy = 4; break;
+                          case 0xA2: letra = 'a'; sinal = '^'; dy = 4; break;
+                          case 0xA3: letra = 'a'; sinal = '~'; dy = 9; break;
+                          case 0xA7: letra = 'c'; sinal = ','; dy = -3; break;
+                          case 0xA9: letra = 'e'; sinal = '\\''; dy = 4; break;
+                          case 0xAA: letra = 'e'; sinal = '^'; dy = 4; break;
+                          case 0xAD: letra = 'i'; sinal = '\\''; dy = 4; break;
+                          case 0xB3: letra = 'o'; sinal = '\\''; dy = 4; break;
+                          case 0xB4: letra = 'o'; sinal = '^'; dy = 4; break;
+                          case 0xB5: letra = 'o'; sinal = '~'; dy = 9; break;
+                          case 0xBA: letra = 'u'; sinal = '\\''; dy = 4; break;
+                          default: continue;
+                      }
+                      if (grande) {
+                          letra -= 32;
+                          if (sinal != ',') dy += 1;
+                      }
+                      glPushMatrix();
+                      glCallList(lista + letra);
+                      glPopMatrix();
+                      glPushMatrix();
+                      glTranslatef(0, dy, 0);
+                      glCallList(lista + sinal);
+                      glPopMatrix();
+                      glTranslatef(passo, 0, 0);
+                  }
+              }
+          """)
+          # glPrintOutline passa offset: o passo acima vale para os dois tamanhos
+
+          g = base + 'GameDraw.cpp'
+          # a quebra de linha das falas nao pode cortar nos bytes dos acentos
+          troca(g, "string[i] == '\\n' || string[i] > 'z' || string[i] < ' ' || string[i] == '\\0'", "string[i] == '\\n' || string[i] == '\\0'")
+          troca(g, 'if (i >= 255) {', 'if (i >= 500) {')
+          for a, b in [('"Excellent!"', '"Excelente!"'), ('"Score: "', '"Pontos: "'), ('"Level Cleared!"', '"Fase concluída!"'),
+                       ('"Score:     "', '"Pontos:    "'), ('"Press Escape to return to menu or Space to continue"', '"Toque em Pausa para o menu ou em Pulo para continuar"'),
+                       ('"Time:      "', '"Tempo:     "'), ('"Carregando..."', '"Carregando..."')]:
+              troca(g, a, b, 0)
+
+          c = base + 'Level/Campaign.cpp'
+          troca(c, '"Congratulations!"', '"Parabéns!"')
+          troca(c, '"You have completed "', '"Você concluiu a campanha "')
+          troca(c, '+ " campaign";', '+ "";')
+          troca(c, '"and restored peace to the island of Lugaru."', '"e trouxe a paz de volta à ilha de Lugaru."')
+
+          PREMIOS = {
+              'Tracheotomy!': 'Traqueotomia!', 'Backstabber!': 'Pelas costas!', 'Spinecrusher!': 'Quebra-espinha!', 'Ninja Bonus!': 'Bônus ninja!',
+              'Style Bonus!': 'Bônus de estilo!', 'Leg Cannon!': 'Canhão de pernas!', 'Nice Aim!': 'Boa mira!', 'Heavy Impact!': 'Impacto pesado!',
+              'Touch of Death!': 'Toque da morte!', 'Sword Disarm!': 'Tomou a espada!', 'Staff Disarm!': 'Tomou o bastão!', 'Reversal KO!': 'Nocaute no contra!',
+              'Solid Hit!': 'Golpe firme!', '2X Combo!': 'Combo 2X!', '3X Combo!': 'Combo 3X!', '4X COMBO!': 'COMBO 4X!', 'MEGA COMBO!': 'MEGA COMBO!',
+              'Reversal!': 'Contra-ataque!', 'Punctured!': 'Perfurado!', 'Sliced!': 'Cortado!', 'Bullseye!': 'Na mosca!', 'Slashed!': 'Retalhado!',
+              'WOLF SLAYER!': 'MATA-LOBOS!', 'SLAIN!': 'ABATIDO!', 'Tackle!': 'Investida!', 'Death from Above!': 'Morte do alto!',
+              'Suicidal': 'Suicida', 'Flawless!': 'Impecável!', 'Take no prisoners': 'Sem prisioneiros', 'Merciful': 'Misericordioso',
+              'One with the shadows!': 'Um com as sombras!', 'Swordsman': 'Espadachim', 'Unarmed!': 'Desarmado!', 'Knife fighter': 'Lutador de faca',
+              'Coward': 'Covarde', 'Escape artist': 'Mestre da fuga', 'Gymnast': 'Ginasta', 'Blade slinger': 'Lança-lâminas', 'Brutal': 'Brutal',
+              'Hyper': 'Elétrico', 'Aikido master!': 'Mestre de aikido!', 'Rambo': 'Rambo', 'Fast': 'Rápido', 'Real fast': 'Muito rápido',
+              'Damn fast': 'Rápido demais', 'Divide and conquer': 'Dividir e conquistar', 'Bojutsu': 'Bojutsu',
+          }
+          for nome in ('Level/Bonuses.def', 'Level/Awards.def'):
+              s = open(base + nome).read()
+              s = re.sub(r'(DECLARE_(?:BONUS|AWARD)\(\w+, )"([^"]*)"', lambda m: m.group(1) + '"' + PREMIOS.get(m.group(2), m.group(2)) + '"', s)
+              open(base + nome, 'w').write(s)
+
+          NOMES = {'Raider': 'Saqueador', 'Wanderer': 'Andarilho', 'Guard': 'Guarda', 'Guards': 'Guardas', 'Sage': 'Sábio',
+                   'Emperor': 'Imperador', 'Hunter': 'Caçador', 'Long-ten Giant': 'Gigante', 'Longten Giant': 'Gigante'}
+          DICAS = {'Come to steal ore of my mountain again, have you?': 'Veio roubar minério da minha montanha de novo?',
+                   'Teak: Go speak with Master Sage.': 'Teak: Vá falar com o Mestre Sábio.',
+                   'Remember that crouching, not running, increases jump height': 'Agachar, e não correr, aumenta a altura do pulo',
+                   'Click to talk to friends!': 'Toque para falar com os amigos!'}
+          FALAS = """Mendicantes pedem ajuda à nossa ordem. E nós os ajudamos.
+          ...
+          Sim, sim, você já sabe disso. Esse é o propósito de nós, Senescais.
+          Nas próximas semanas, você cumprirá sete tarefas.
+          Uma tarefa para cada mendicante que nos pede socorro. Aí seu treino termina.
+          Como vamos começar?
+          O deserto é um lugar duro. Torna as pessoas duras, não?
+          Sua primeira tarefa é no deserto. Você vai até uma certa aldeia.
+          Mate todos na aldeia, crianças também. Muitos adultos saíram para caçar.
+          Eles não acharão o que caçam. Quando voltarem...
+          Mate todos eles.
+          Não demos sorte. E você?
+          Também não achamos nada.
+          Espere! Onde está o resto das nossas famílias?!
+          Tem algo errado. Espalhem-se!
+          Por que um ferreiro trabalharia no mato, tão longe dos clientes da cidade?
+          Bom, eu também não sei.##############
+          Você irá a essa ferraria na floresta. Você matará o ferreiro.
+          Matará a família dele. Matará os aprendizes dele.
+          Depois disso, você viajará até um teatro ao ar livre.
+          O velho ator Commedus está preparando sua última apresentação.
+          Sabe o que um artista mais teme?
+          Você matará Commedus e quem ficar no seu caminho.
+          Aquele canastrão convencido acha que vai brilhar mais que nós. Que arrogância!
+          Ele quer que o último show seja lembrado? Vamos torná-lo inesquecível!
+          Claro que vamos. Mas silêncio! O novo parceiro de palco chega a qualquer momento.
+          Acabamos rápido com esse novato, e depois com o velho exibido.
+          Claro, agora preparem-se para o sangue!
+          Você mataria alguém por incomodar você?
+          Ora, é claro que sim...
+          HA HA HA HA###################
+          Um pequeno grupo de coelhos atravessa o deserto. Você seguirá o caminho deles.
+          Você começa no oásis de onde partiram. Siga os rastros, se puder.
+          Se não puder, terá de procurar o próximo local.
+          Há uma tempestade de areia no deserto. Ela vai dificultar seu caminho.
+          Dizem que quem oferece um sacrifício a um gigante ganha um desejo.
+          Você não terá esse benefício, mesmo matando os coelhos.
+          Você abrirá a caixa que eles carregam.
+          Volte quando tiver conseguido.
+          Obrigado por me salvar!
+          Bem, hum... certo... mesmo assim, obrigado.
+          Bom, vou esperar aqui até a tempestade passar.
+          Imagino que você já vai?
+          Um senescal?
+          Você cumpriu sua tarefa, por que me incomoda?
+          Estou cansado de vocês, coelhinhos, me pedindo desejos.
+          Suma.
+          Você cumpriu sua tarefa, por que me incomoda?
+          Estou cansado de vocês, coelhinhos, me pedindo desejos.
+          Qual a diferença entre um general e um senhor da guerra?
+          Nenhuma. Os dois são uns idiotas.
+          Uma cidade na montanha está sendo saqueada por um general, ou um senhor da guerra.
+          Quero que você entre pelo portão principal.
+          Lá dentro, suba no telhado da casa real. Espere o General Senhor da Guerra ali.
+          Quero que o mate. Se vai matar os soldados dele, tanto faz.
+          Vá. Faça o que eu digo.
+          ...###########################
+          Seus homens acharam a Rainha Mãe?
+          Não, General. Ela deve ter escapado.
+          Como?
+          Não sei. Mas mandei meus homens caçá-la.
+          Ache-a, e enquanto isso...
+          Major Bur, arme-se!
+          O que é mais assustador? Um monstro ou um monstro?
+          A resposta... O monstro que sobrevive.
+          Você irá à Floresta de Anshan. Dizem que o monstro Humbaba mora lá.
+          Entre na floresta e mate tudo o que encontrar.
+          Depois irá a um mosteiro. Suba até o campanário e o telhado.
+          Mate todos os monges e templários no caminho.
+          Agora você é membro pleno da ordem. Você é um Senescal.
+          Seu treino acabou, seu voto de silêncio está suspenso.
+          Obrigado, Mestre Sábio.
+          Bah!
+          Depois de meses calado você finalmente fala, e essa é a primeira coisa que diz?
+          Pfffft.#################
+          Minha avó é mais interessante que você. Vá logo ajudar uns mendicantes.
+          Ei, April!
+          Oi, pai!
+          Por que você vive subindo aqui? Você já está grande demais para isso.
+          Essas brincadeiras são coisa de criança.
+          É totalmente seguro; vejo você pular daqui o tempo todo.
+          Ei, é preciso muita prática para fazer isso...
+          Além disso, daqui de cima dá para ver bem longe!
+          Mas aquele cara ali está me assustando; parece que está esperando alguma coisa.
+          Que cara?!?
+          Ali!
+          Vou ver o que ele quer.
+          Oi, Sarah!####
+          Oi, benzinho!
+          Nossa filha está nas ruínas do mirante e não quer descer.
+          De novo?!?
+          Certo, vou fazer ela descer.
+          Oi, Skipper!
+          Ei, Turner!
+          Que história é essa de contratar guardas?
+          Nunca houve problema aqui enquanto eu estive no comando!
+          Os saqueadores estão ficando ousados... nunca se sabe.
+          Já vi você bravo; acho que sabe se cuidar.
+          Não é comigo que estou preocupado.
+          Ei, Clover!
+          Hã, já é hora de acordar?
+          Por que você está com tanto sono?
+          Tive um sonho horrível esta noite...
+          Não quero falar sobre isso.
+          Ah, tá.
+          Ei, Jack######!
+          Oi, Turner! Pode me fazer um grande favor?
+          Claro, o que é?
+          Fui ao Salão de Pedra há uns dias e contratei dois guardas para proteger a aldeia.
+          Mas eles ainda não vieram!
+          Preguiçosos. Vou cobrar quando passar por lá.
+          Valeu!
+          Oi, estranho!##########
+          Não sei quem era, mas pode haver outros.
+          Talvez seja melhor você ficar aqui em cima um tempo.
+          Claro!
+          Ei, Sarah!
+          Você está bem?
+          Estou, mas não sei quanto ao outro sujeito.
+          Vou ver se há mais deles.
+          Vou com você.
+          Obrigado! Mas prefiro que fique aqui com a April.
+          Se insiste. Tome cuidado!
+          É cedo demais!
+          O quê?
+          Ah, oi, Turner!
+          Talvez você deva ver se há outros batedores dos saqueadores.
+          É o meu plano; você não vem?
+          Eu? Ah, é, não. Eu tenho que... defender esta área.
+          Ah, certo. Cuide da minha família!
+          Não se preocupe, vou cuidar.
+          E aí, o que houve?
+          Acho que acabei de achar um batedor dos saqueadores.
+          Vou procurar outros. Vem comigo?
+          Eu iria, mas machuquei os pés ontem quando caí das ruínas do mirante.
+          Não sou tão ágil quanto antes.
+          Ah, tá. Por favor, cuide da minha família!
+          Pode deixar!
+          Ei, você acordou!
+          Acordei! O que aconteceu lá?
+          Um estranho me atacou, não sei por quê.
+          Meu Deus, foi assim que começou...
+          Temos que ir embora.
+          Hã?
+          Não, não pode ter sido real. Deixa para lá.
+          Certo. Falo com você depois!
+          O que pensa que está fazendo aqui?
+          Calma, é assim que recebem os visitantes?
+          Não, mas um que vi há pouco me atacou sem aviso!
+          O quê? Os saqueadores estão vindo para cá também?
+          Então ERA um batedor!
+          Venha comigo, posso ajudar você.
+          Onde estamos?#############
+          Estamos quase chegando.
+          Turner!
+          Preciso ir!##############
+          Não tão rápido.
+          O quê!?!
+          Não importa, eles já estão mortos.
+          Turner...##############
+          Você está viva!#########
+          Não por muito tempo, receio.
+          Onde está Skipper?
+          Ele só ficou olhando enquanto atacavam.
+          Foi com eles para o deserto.
+          Juro que vou matar todos eles.
+          Vingue-nos! Depois vá ao Salão de Pedra e avise os outros!
+          Vou, mas primeiro vou caçar o Skipper.
+          O quê...
+          Não.
+          Esse saqueador parece ter se perdido do grupo.
+          Bela faca essa que ele leva.
+          Skipper não disse que tinha um coelho lutador maluco na aldeia dele?
+          Disse, mas Skipper armou uma cilada; ele já deve estar morto.
+          Tomara. Acho que ele não gostaria do que você fez com a mulher dele.
+          Pena que ele não viu, eu adoraria ver a cara dele.
+          Este acampamento parece vulnerável.
+          Só um deles parece bem alerta.
+          Preciso eliminar todas as sentinelas para pegar os saqueadores de surpresa.
+          Tragam os guardas aqui. Por que não estão nos postos?!
+          Uau.
+          Eu saio por uns minutos e é isso que acontece.
+          Você mandou atacar minha aldeia?
+          Bem, é um pouco mais complicado que isso.
+          Mas sim, basicamente.
+          Você matou minha família! E meus amigos!
+          Você até roubou minha armadura!
+          Fica melhor em mim do que ficaria em você.
+          Imagino que queira lutar comigo, então.
+          Espere, onde está Skipper?
+          No nosso antigo acampamento, a leste. Não que importe, já que você vai morrer.
+          Por que não me ataca?
+          Se você venceu nosso líder, que chance eu tenho? Não quero morrer...
+          Turner! Que bom que você está vivo!
+          ... O quê?
+          Foi o Jack que armou o ataque, não eu! Ele me contou, mas jurou que ninguém se feriria!
+          Ele queria que me matassem para eu não falar, mas me deixaram vivo para pedir resgate.
+          Mas eu vi o Jack morrer!
+          Hã? Impossível, ele devia estar fingindo.
+          Vou ver se o corpo dele está lá.
+          O quê... sumiu.
+          Talvez tenha ido para o Salão de Pedra.
+          Você viu o Jack por aqui ultimamente?
+          Jack? Conheço um monte de Jacks.
+          Todo marrom, um pouco mais baixo que eu...
+          Ah, sim, esse queria que matássemos um tal de Turner.
+          ... mas como não vimos Turner nenhum....
+          Não é este aqui?#######
+          Não que eu saiba.#######
+          Obrigado, eu acho. A gente se vê.
+          Olá de novo.
+          Não ligo se meu amigo acha você um herói, preciso do dinheiro para sustentar a família.
+          Não faça isso; não dá para sustentar a família estando morto.
+          Isso não vai ser problema.
+          O que um lobo está fazendo aqui?!
+          Carne fresca!
+          Fique atento, sinto que ele está vindo. Meus pelos estão em pé.
+          Ah, é só o frio. Acha que ele vence nós cinco? Eu o venceria sozinho numa luta justa.
+          Oi, Turner! Que surpresa!
+          Continue falando, vou me sentir melhor quando matar você.
+          O quê? Sou seu amigo! Por que me faria mal?
+          Os saqueadores não mataram Skipper como você queria; ele me contou tudo. Por que fez isso?
+          Saqueadores... tão pouco confiáveis. Que bom que você matou todos.
+          Os lobos mataram toda a caça onde vivem e precisam expandir o território.
+          Não querem repetir o erro e matar todos na ilha, então vão nos fazer escravos.
+          O único obstáculo eram os saqueadores, que não se curvam a ninguém. Fiz você resolver esse probleminha.
+          Por que você ajudaria a nos escravizar?
+          Prometeram não machucar o rei, então ele mandou que eu os ajudasse. Devo cumprir meu dever.
+          O rei está nisso? Vou ter que matar TODO MUNDO para consertar isso?
+          Não se preocupe, seus problemas logo vão acabar.
+          Saia da frente, preciso falar com o rei!
+          Não sei se posso deixar.
+          Ele está traindo todos vocês para se salvar!
+          Está deixando os lobos escravizarem nossas aldeias porque é covarde demais para lutar!
+          O quê? Guardas, matem-no!#######
+          Você não manda mais nada aqui.
+          Ótimo! Todos vão morrer sem minha proteção. Cuido de você depois.
+          Ele que brinque de rei por enquanto. Vamos ver quem vence no final.
+          Vou falar com o Lobo Alfa, e matá-lo se não recuar.
+          Você fica e defende este salão.
+          Qual é o seu nome?
+          Fiver!
+          Você fica no comando até eu voltar.
+          Sim, senhor!
+          É bom que aquele ex-rei bobo tenha razão; mal posso esperar para pôr esse coelho no lugar.
+          Sinto o cheiro por perto; rápido, vamos nos separar e achá-lo!
+          Então foi para cá que você fugiu.
+          Nem pense em tentar algo. Mandei três lobos matarem você, e logo estarão aqui.#######
+          Não tenho medo de lobos; muito menos dos que acabei de matar.
+          O quê? Impossível. Lobos evoluíram para matar, e vocês para serem presas.#######
+          Eles têm garras afiadas e músculos fortes, mas táticas fracas. Ninguém nunca os desafiou.
+          Eu reajo porque posso, e mesmo se não pudesse, preferiria morrer a me render.
+          Posso matá-los de mãos nuas, por que tem tanto medo? Você até tem uma espada.
+          Acha que tenho medo? Não ajudo os lobos por medo. É tudo parte do meu grande plano.
+          Nem vou explicar, você não entende sutilezas. Só entende isto.
+          Pode haver mães e crianças nesta toca...
+          E já não sei se ainda me importo.
+          Eu sou o Lobo Alfa, e você só um pequeno herbívoro. Acha mesmo que pode me matar?
+          Sem suas armas covardes você não teria chance.
+          Se nos vencer, vocês vão se multiplicar demais e trazer fome e guerra civil.
+          Você vai destruir o equilíbrio da natureza e causar o caos no mundo.
+          Se eu falhar, vocês vão perder o controle, matar todos os coelhos e morrer de fome.
+          De um jeito ou de outro você perde, e morrer pela minha mão seria bem mais honrado.
+          Sabe, Turner não tem a menor chance contra o Lobo Alfa.
+          Já que ele morreu, podemos muito bem nos reorganizar.
+          Ele não morreu... Nunca vi ninguém lutar tão bem quanto ele.
+          Mesmo assim, é um coelho, e está lutando contra o lobo mais forte que existe.
+          Olá... Voltei.
+          Você teve medo demais de lutar com o Lobo Alfa, pelo visto.
+          Não, eu o matei. E a família dele.
+          Uau.#######
+          Hum... Impressionante.
+          Obrigado pela ajuda, mas você nunca se encaixaria aqui.
+          Não! Assuma o trono; ninguém pode desafiar seu poder.
+          O quê? Ele não sabe nada de governar.
+          É melhor você ir embora.
+          Tem razão, não quero ser rei.
+          O##quê?############
+          Boa###escolha.###########
+          Aqui não é meu lugar.####
+          Vou vagar pela ilha e tentar achar um sentido para a vida.
+          Vou ficar aqui e governar esta ilha.
+          Se alguém quiser desafiar minha autoridade, fique à vontade.
+          Foras da lei não serão mais tolerados. Quem desobedecer, eu mesmo caçarei e matarei.
+          ... 2 semanas depois
+          Rei Turner! Uma aldeia está protestando contra seu governo!
+          Deixamos continuar, ou o senhor quer ir matá-los?
+          Que mal eles poderiam fazer?
+          Venci os lobos e os bandidos, e ninguém está passando fome.
+          A revolta deles nunca vai ganhar força.
+          Talvez ele não seja um governante tão incompetente.
+          Concordo.
+          Por que se opõem ao meu governo? Não sabem que a pena para traição é a morte?
+          É contra isso que protestamos! Você mata quem discorda de você!
+          Só mato quem me desobedece. Não proíbo discordar, mas não deixo minarem minha autoridade.
+          Se quer nos calar, vai ter que matar todos nós!
+          Será um prazer.
+          Matei todos.
+          Tomara que isso mantenha o resto na linha.
+          Era o que eu temia. Ele está louco de poder.
+          Olhe o Fiver, o exemplo dele o está corrompendo.
+          Talvez estivéssemos melhor com o Rei Hickory.
+          Traição!
+          Saudações, camarada.
+          Leila.
+          Mais uma missão, Ash? Parece que nosso trabalho nunca acaba.
+          Somos Assassinos Imperiais, Leila. Não nos cabe questionar.
+          Por que perde tempo nos Jardins?
+          Ah, eu deveria treinar o tempo todo como você?
+          Não sei...
+          Acho que a paz é uma boa pausa na nossa vida.
+          ...Preciso ir. Adeus.
+          Tome cuidado, Ash.
+          Salve, Lorde Ash!
+          Precisa de algo do arsenal, Lorde Ash?
+          Senhor, o Imperador o aguarda.
+          Ash, o Imperador está esperando.
+          Então saia da frente, General.
+          Parabéns pela última missão. Outro sucesso, soube.
+          Um dia você vai falhar, Assassino. E aí sua vida estará perdida.
+          ...Está me fazendo perder tempo.
+          Fique fora do meu caminho, Ash. Não confio em você.
+          Meu Imperador.
+          Ah, Ash. Minha própria mão da morte.
+          Os rebeldes estão se espalhando a partir das tocas nas montanhas.
+          Montaram uma pequena base no pé da montanha.
+          Não podemos deixar que se movam.
+          Quero que vá e destrua essa base.
+          Não deixe ninguém vivo.
+          Assim será, Imperador.
+          Preciso destruir este posto antes de ir à base principal.
+          O qu... o que é você??
+          Sou o seu carrasco.
+          Saudações, Mestre.
+          Lucius, tenho notícias graves. O Capitão Marcus e seus homens morreram.
+          ..Morreram por uma causa digna.
+          Agora o império avança mais nas montanhas.
+          Lucius, você é a esperança da Rebelião.
+          Mostre ao Império que o avanço vai custar caro.
+          A escória vai pagar...
+          e um dia seremos livres da tirania deles.
+          Eram os três últimos. Temos que subir ao topo. Só vimos um lobo aqui, e Sven está atrasado.
+          Que bom que cheguei a tempo. Vamos.
+          Ei, pessoal. Vencemos.
+          Bom, isso resolve tudo.
+          Não ouvi você chegar. Você é mesmo um ótimo mestre do vento.
+          Temos que ir. A névoa está subindo.
+          Sim. Este forte agora é só mais uma ruína, parece. Bom trabalho.
+          Para você também. Queria ter visto. Mas aqui embaixo foi bem corrido.
+          Bom, preciso levar as notícias à montanha. Vamos nos ver de novo.
+          Acho curioso que nosso ponto de encontro esteja tão cheio de homens do templo da água a esta hora da noite.
+          E isso também não parece ter incomodado muito você.
+          Tem razão, mudei de lado. Não adianta essa matança. São milhares. Você luta contra o mar.
+          Isto não é uma briga. É guerra. E sua visão seria bem melhor do nosso lado. E até mais útil à ilha.
+          Não pode estar propondo isso a sério, depois de tantos estrangeiros que matei.
+          Além disso, não estou interessado. Acho que vou só matar você e seguir meu caminho.
+          Vou cuidar disso.
+          Oi, Sven. Não posso lhe dar boas-vindas direito até isso acabar.
+          Sei que há coisas mais urgentes agora.
+          Pode confirmar que o chefe dos saqueadores está aqui?
+          Está. Sven e eu o rastreamos.
+          Você o fez fugir a noite toda. É a hora certa de eu atacar.
+          Sven ainda pode ajudar. Mostrou muita habilidade desde que voltou do grande deserto.
+          Ele será um mestre forte para o seu templo.
+          É por isso que posso me arriscar. Ele tem que ficar. A guerra que vem vai precisar dele.
+          Não estou muito preocupado. Vou só tomar cuidado com corpos caindo; estas ruínas chegam ao céu.
+          Garett!################
+          Estou morto. Em breve.######
+          Saqueadores. Estrangeiros. Lobos. Homens do templo da água.
+          Todos juntos. Indo para os templos.
+          Para onde foram?
+          Alguns estrangeiros ainda estão no forte. Um grupo pequeno.
+          Não. Fuja. Você deve estar doente. Morrendo também. Mais devagar.
+          Não estou morrendo. Eles estão.####
+          Oi, estranho. Desculpe, mas para o seu bem, vá embora o quanto antes.
+          Tarde demais. Não posso espalhar a doença...
+          Por que você veio?
+          Cerimônia do novo mestre... Cheguei um pouco cedo. Infelizmente.
+          Você deveria ir...
+          Bem-vindo de volta, Sven.
+          Os que não fugiram para o sul se reuniram nos templos. Vamos agir separados contra a traição.
+          A grama aqui já foi envenenada...
+          Estamos indo. Cada um segue seu caminho, espalhados pelo país, para atacar e se esconder.
+          Para eles é terra estrangeira. Nós conhecemos cada caverna e cada oco de árvore.
+          Marquei encontros secretos a cada quinzena. O primeiro é com Garett no forte velho. Depois Earl na clareira oeste.
+          Anotado.
+          Lenore?
+          Ah...
+          Veneno...
+          Veneno?
+          Ei, Silb.
+          Bem-vindo de volta. Eu é que vou guardar o templo.
+          Mas você ainda é aprendiz. Vai dar conta?
+          Não há muita escolha. Já deve ter notado que quase todos estão morrendo.
+          Deseje-me sorte. Vamos precisar do templo para a cerimônia do seu mestrado.
+          Logo pode não haver mais templo. Esse título está perdendo o sentido.
+          Ainda vai significar algo para os inimigos. Poucos cruzam o Grande Deserto e voltam pela Fortaleza de Areia.
+          Lobos? Achei que o Império os tinha expulsado da ilha..
+          Meu mestre precisa saber disso!
+          Muito bem, Ash, outra missão perfeita.
+          Meu senhor, por que esse lobo está aqui?
+          Grr...
+          Eles vão nos ajudar a exterminar os rebeldes.
+          Não se preocupe com isso, Ash, seu trabalho é matar.
+          Agora, tenho uma nova missão para você.
+          Dante se juntou à causa rebelde.
+          Não podemos deixar que usem as habilidades dele.
+          Destrua-o.
+          Depois de matar Dante, junte-se ao ataque ao povoado dele.
+          Sua vontade será feita, Imperador.
+          Ash, você vai matar Dante?
+          Sim, essa é minha missão.
+          Cuidado, Ash, Dante é um dos lutadores mais mortais da ilha.
+          A habilidade dele logo será posta à prova.
+          Boa sorte. Quando terminar, nos encontramos para o ataque principal.
+          Vou me juntar a você lá.
+          Boa caçada.
+          Lobos na ilha? Que notícia estranha e terrível...
+          O que faremos, Mestre?
+          Nada por enquanto, não podemos deixar o Império se firmar no Norte.
+          Tenho uma nova missão para você.
+          Estou pronto.
+          O Império usa uma ponte ao sul para levar suprimentos e soldados à fronteira.
+          Vá e atrapalhe a operação, isso deve frear os ataques deles.
+          Não vou falhar!
+          Deste posto os homens de Dante veem qualquer um que chegue ao território dele.
+          Mas nenhum viverá para avisá-lo.
+          Essa deve ser a ponte...
+          Mestre, os imperiais da ponte foram derrotados.
+          Lucius, não há tempo!
+          Corra para o território de Dante...
+          Os homens de lá estão sendo atacados por um assassino imperial.
+          Não podemos perder Dante.
+          Hora de ver se esses assassinos são tudo o que dizem...
+          Chegar tão longe foi impressionante.
+          Mas você chegou ao seu limite.
+          Vá embora agora ou mato você.
+          Seu tempo acabou, Dante.
+          Prepare-se para morrer.
+          Hora de ir para o ataque principal.
+          Leila!
+          O tempo dos assassinos acabou, Ash.
+          O Imperador não precisa mais de você, agora que tem a nós.
+          ...Você vai morrer por isso, lobo.
+          Ninguém mata um Assassino Imperial e vive.
+          Ah, mas não percebe?
+          Você não é mais um Assassino Imperial!
+          Você era instável e imprevisível demais, o Imperador o abandonou!
+          Chega de conversa. Morra!
+          Hora de morrer, assassino.
+          Não tenho motivo para matar você, rebelde..
+          Como assim? Você é um Assassino Imperial.
+          Não mais... o Imperador me traiu e matou minha única companheira.
+          Se você não o matar, eu mato.
+          Decida, rebelde, cada segundo de hesitação é mais um segundo de vida do Imperador.
+          ...A Rebelião está perdendo, com suas habilidades talvez possamos conquistar a liberdade.
+          Não me importa, só vivo para vingar minha companheira.
+          Vou me infiltrar no Palácio do Céu e matar o Imperador.
+          Os lobos dele não vão protegê-lo da minha fúria.
+          Sem líder, as forças do Império ficarão vulneráveis por um tempo, pode ser nossa chance.
+          Vou tentar desviar soldados do território imperial para facilitar para você.
+          Faça como quiser, estou indo.
+          Não falhe, assassino.
+          Eu nunca falho.##
+          A fronteira imperial...
+          Olá, assassino, indo para o palácio?
+          Você acabou de se condenar à morte.
+          Vamos levar sua cabeça ao Imperador e devorar o resto!
+          Se o que diz é verdade, temos que fazer de tudo para o assassino conseguir.
+          Onde devemos atacar?
+          Há uma base imperial perto da fronteira.
+          Um ataque forte vai obrigar o Império a mandar reforços, tirando soldados do território imperial.
+          Assim o assassino terá menos obstáculos até o Imperador.
+          Vou atacar imediatamente.
+          Os guardas do Palácio do Céu parecem reduzidos.
+          Parece que o rebelde andou ocupado.
+          Ainda vou ter que lutar em cada andar até a sala do trono.
+          Melhor me esconder antes que cheguem os reforços imperiais.
+          Essas pedras devem servir.
+          Pode haver sobreviventes da base imperial aqui...
+          Melhor acabar com eles.
+          Muito bem, Lucius.
+          O ataque parece ter atraído muitos imperiais para o Norte.
+          Qual o próximo passo, Mestre?
+          Você acredita que esse assassino pode matar o Imperador?
+          ...Sim.
+          Então é hora de arriscar.
+          Vamos invadir o território imperial pela primeira vez.
+          Mas Mestre, estaremos fora do nosso ambiente.
+          Se nos pegarem em campo aberto, em maior número...
+          Talvez nunca nos recuperemos da perda.
+          Se quisermos aproveitar a morte do Imperador...
+          ..temos que estar prontos para atacar os imperiais na hora.
+          Ou arriscamos pela liberdade, ou ficamos no Norte em guerra sem fim.
+          ..Você tem razão.
+          Estou pronto para liderar os homens.
+          Vamos todos, Lucius, pode ser nossa última chance de liberdade.
+          Certo, é agora.
+          Vou abrir caminho para os outros.
+          É aqui que seu caminho acaba, coelho.
+          Não vou deixar você ficar no meu caminho.
+          Agora você vai morrer pelo que fez com Leila.
+          Lucius, avistamos forças imperiais se aproximando.
+          Parece o General Decimus.
+          Decimus...#
+          Lucius, você precisa matá-lo.
+          Sem comando, este exército imperial cairá diante de nós.
+          Considere feito.
+          Olá, General.
+          Escória rebelde...#
+          Prepare-se para morrer!
+          Você primeiro.#
+          Ash, você se voltou mesmo contra seu senhor?
+          Nem mesmo você.##
+          Tolo!
+          Você é tão sem cérebro quanto Leila era.
+          Eu sou o Imperador!
+          Um inseto como você não vai me vencer!
+          O exército imperial está disperso e em fuga.
+          Logo todos estarão vencidos ou capturados.
+          Então parece que o Império não existe mais...
+          Nunca pensei que viveria para ver este dia.
+          O assassino conseguiu mesmo.
+          Teve notícias dele?
+          Não...
+          E acho que nunca teremos.
+          Minha missão está completa...
+          Eles pagaram a dívida.
+          Descanse em paz, companheira.
+          Sou o Lobo Alfa. Mato os seus como vocês comem capim. Está me desafiando?
+          Os saqueadores estão mortos ou dispersos. Acabada a guerra, suas outras alianças não duram. Por que não recuar?
+          É por pensar assim que você é um coelho. Quero que essa aliança se quebre. E os lobos sairão por cima.
+          Estes coelhos são lutadores organizados, e têm armas.
+          Matei centenas dos seus. E ainda vou matar milhares.
+          Então por que ainda os ajuda?
+          Eles localizam aldeias fracas. Um de nós vai junto.
+          Só nossa presença faz os aldeões implorarem. Os saqueadores quase só recolhem presos e bens.
+          E depois nos entregam os presos.
+          Estou desafiando você.
+          Prepare-se.
+          Onde está Shan? Preciso falar com ele.
+          Já foi. Não sei para onde, não sou do clã dele.
+          Para onde Shan foi?
+          Fui atacado por homens do clã da água. Preciso falar com ele.
+          ...Foi chamado de volta ao nosso forte. Algo deve ter acontecido.
+          Mas ele deu um jeito nos saqueadores. Dava para ver corpos chovendo do céu.
+          Tenho que ir ao seu forte. Deve estar sendo atacado pelo clã da água.
+          Se é algo que nosso forte não dá conta, é melhor chegar escondido.
+          Já foi. Não sei para onde, não sou do clã dele.
+          Fui atacado por homens do clã da água. Preciso falar com ele.
+          ...Foi chamado de volta ao nosso forte. Algo deve ter acontecido.
+          Mas ele deu um jeito nos saqueadores. Dava para ver corpos chovendo do céu.
+          Tenho que ir ao seu forte. Deve estar sendo atacado pelo clã da água.
+          Se é algo que nosso forte não dá conta, é melhor chegar escondido.
+          Romper aquele muro não é tão difícil quanto dizem.
+          Então. Mandaram eu criar uma distração. Vamos caprichar.
+          Por que você vive subindo aqui? Você já está grande demais para isso.
+          É totalmente seguro; vejo você pular daqui o tempo todo.
+          Mas aquele cara ali está me assustando; parece que está esperando alguma coisa.
+          Nossa filha está nas ruínas do mirante e não quer descer.
+          Nunca houve problema aqui enquanto eu estive no comando!
+          Os saqueadores estão ficando ousados... nunca se sabe.
+          Já vi você bravo; acho que sabe se cuidar.
+          Fui ao Salão de Pedra há uns dias e contratei dois guardas para proteger a aldeia.
+          Preguiçosos. Vou cobrar quando passar por lá.
+          Por que aquele general ainda se recusa a cruzar a fronteira? A área está mais segura que nunca. Que tédio.
+          Dizem que ainda há dois mestres de templo à solta. Acredite, há motivo para ele querer segurança.
+          Certo, mas o doido ainda mandou mais guardas pelo caminho dos faróis do deserto. Como se isso não o entregasse.
+          Mais comida para os lobos da areia. Essas coisas fazem valorizar o sossego daqui.
+          Se você venceu nosso líder, que chance eu tenho? Não quero morrer...
+          Foi o Jack que armou o ataque, não eu! Ele me contou, mas jurou que ninguém se feriria!
+          Ele queria que me matassem para eu não falar, mas me deixaram vivo para pedir resgate.
+          Hã? Impossível, ele devia estar fingindo.
+          Quais são seus planos?
+          Por ora, vou me recolher ao meu domínio. O exército estrangeiro desmoronou. Há motins. As cidades deles se rebelaram.
+          O clã da água foi vencido. Os saqueadores morreram. E a aliança entre lobos e coelhos acabou.
+          Meu trabalho aqui terminou.
+          O povo vai precisar de proteção na anarquia que vem. Você terá alunos de novo.
+          Mas tenho outra coisa a fazer. Vou entrar na caverna de gelo, achar o mestre do templo da água e matá-lo.
+          Feche a caverna. Ele deve ter envenenado os seus. Que morra de fome. Não merece morte honrada.
+          Além disso, deve ter armado uma bela cilada para a sua chegada.
+          Vou pensar nisso.
+          Oi, estranho. Desculpe, mas para o seu bem, vá embora o quanto antes.
+          Cerimônia do novo mestre... Cheguei um pouco cedo. Infelizmente.
+          Você deveria ir... Use o portão...
+          Os que não fugiram para o sul se reuniram nos templos. Vamos agir separados contra a traição.
+          Estamos indo. Cada um segue seu caminho, espalhados pelo país, para atacar e se esconder.
+          Para eles é terra estrangeira. Nós conhecemos cada caverna e cada oco de árvore.
+          Marquei encontros secretos a cada quinzena. O primeiro é com Garett no forte velho. Depois Earl na clareira oeste.
+          Não há muita escolha. Já deve ter notado que quase todos estão morrendo.
+          Deseje-me sorte. Vamos precisar do templo para a cerimônia do seu mestrado.
+          Logo pode não haver mais templo. Esse título está perdendo o sentido.
+          Ainda vai significar algo para os inimigos. Poucos cruzam o Grande Deserto e voltam pela Fortaleza de Areia.
+          Ei, Shan. O mestre sumiu, mas que bom ver você vivo, apesar dos boatos.
+          Foi para o leste há um mês. Provavelmente não volta. Não podemos morrer aqui esperando.
+          Niels me disse que você tem um plano.
+          A primavera está chegando. Hoje a névoa vai ser densa. Boa hora para um golpe decisivo.
+          Vocês dois planejam atacar o castelo no topo da montanha? Nós três?
+          Juntei espadas para você. E vou simular um ataque na fronteira deles ao mesmo tempo.
+          Vou só fazer uma distração no portão da frente e matar os soldados de lá. Virou um passatempo.
+          Enquanto isso, você entra. A sala do trono deve estar quase vazia. Pegue o líder. É sua especialidade.
+          Quase todos morreram. Um exército de estrangeiros e lobos ataca os templos. Agora deve saquear as aldeias.
+          Terá que cruzar os campos de neve primeiro. É meu território. Posso segurá-los um tempo.
+          E os aldeões teriam tempo de fugir ou fortificar as vilas.
+          Logo não terão para onde fugir. Os saqueadores são um exército. Somos dois lutadores.
+          Só podemos atacar a cabeça. Dizem que há um general. Ele não está com a tropa.
+          Vou atrás das linhas deles, achar o general e matá-lo. Consegue segurar um exército sozinho?
+          Espere e verá.
+          Que bom que o templo ainda está a salvo.
+          É o último dia dele. A grama e a neve estão envenenadas. Enterrei os mortos e estou indo.
+          O templo da água se aliou ao inimigo. Earl também, por um tempo. Matei-o na clareira. Vou precisar de outro contato.
+          O mestre do templo do fogo veio semana passada. Encontre-o ao anoitecer no pagode da floresta. É lá que se esconde.
+          Adeus.
+          Sven, eu estava esperando você.
+          Você conquistou o título de mestre do templo do deserto, mas não haverá cerimônia. Estamos morrendo.
+          Eu sei. Não devo ficar muito tempo. A doença pega fácil.
+          Pega. Além disso, há uma reunião dos templos. É seu dever ir.
+          Mas há outra coisa...
+          Acho que há algo errado no campo de treino.
+          Vou verificar assim que puder.
+          Bem-vindo de volta. Eu vou acompanhar você ao conselho.
+          Mas você ainda é aprendiz. Vai conseguir ajudar?
+          Não há muita escolha. Além de você, sou o único que não está morrendo.
+          Então, mesmo tendo acabado de virar mestre do templo, você vai estar por conta própria...
+          Ei, Niels.
+          Você já devia saber que não se fica sentado num campo de batalha.
+          Posso, sim. Não sobrou nada vivo por aqui. Confie em mim.
+          O que eu deveria ser?
+          Bom, você fez a parte furtiva por um motivo. Falando nisso, soube que conseguiu matar o líder militar deles.
+          Consegui. Isso vai causar confusão. Meu próximo alvo é o lobo alfa.
+          Encontre-me no antigo conselho, ao amanhecer depois da lua cheia. Shan estará lá, e acho que tem um plano.
+          Oi. Vim matar o general.
+          Não ligo para política. Se quer passar, lute. E seja qual for sua fama como lutador...
+          Últimas palavras famosas.""".split('\n')
+
+          def quebra(t):
+              return '\n'.join(textwrap.wrap(t, 56, break_long_words=False, break_on_hyphens=False)) if t.strip() else t
+
+          data = 'app/app/jni/game/Data/'
+          arquivos = sorted(glob.glob(data + 'Maps/*.json'), key=lambda x: (len(x), x))
+          assert arquivos, data
+          mapas = [(f, json.load(open(f, encoding='utf-8'))) for f in arquivos]
+          unicas = []
+          for f, m in mapas:
+              for d in m['map'].get('dialogs') or []:
+                  for sc in d['scenes']:
+                      t = sc.get('text', '')
+                      if t and t not in unicas:
+                          unicas.append(t)
+          assert len(unicas) == len(FALAS), (len(unicas), len(FALAS))
+          TR = dict(zip(unicas, FALAS))
+          for f, m in mapas:
+              for d in m['map'].get('dialogs') or []:
+                  for sc in d['scenes']:
+                      if sc.get('text'):
+                          sc['text'] = quebra(TR[sc['text']])
+                      nome = sc.get('name', '')
+                      limpo = nome.replace('#', '').strip()
+                      if limpo in NOMES:
+                          sc['name'] = nome.replace(limpo, NOMES[limpo])
+              for h in m['map'].get('hotspots') or []:
+                  t = h.get('text', '').strip()
+                  if t in DICAS:
+                      h['text'] = DICAS[t]
+              json.dump(m, open(f, 'w', encoding='utf-8'), ensure_ascii=False)
+
+          LUGARES = """Alpha_Wolf=Lobo_Alfa
+          Anshan_Forest=Floresta_de_Anshan
+          Bonus_Level_-_ZOMBIES!=Fase_bônus_-_ZUMBIS!
+          Border=Fronteira
+          Border_Wall=Muro_da_fronteira
+          Boulders=Rochedos
+          Canyon=Desfiladeiro
+          Castle_Bridge=Ponte_do_castelo
+          Castle_Entrance=Entrada_do_castelo
+          City_-_inside=Cidade_-_dentro
+          City_-_outside=Cidade_-_fora
+          City_-_the_general=Cidade_-_o_general
+          Clearing=Clareira
+          Council=Conselho
+          Dante's_Dwelling=Morada_de_Dante
+          Dante's_Mountain=Montanha_de_Dante
+          Dante's_Settlement=Povoado_de_Dante
+          Desert_-_camp=Deserto_-_acampamento
+          Desert_-_sandstorm=Deserto_-_tempestade
+          Desert_Beacons=Faróis_do_deserto
+          Desert_Village=Aldeia_do_deserto
+          Desert_Village_-_evening=Aldeia_do_deserto_-_noite
+          Foot_Of_Sky_Palace=Pé_do_Palácio_do_Céu
+          Forest_Pagoda=Pagode_da_floresta
+          General_Mansion=Mansão_do_general
+          Giant_Ruins=Ruínas_gigantes
+          Giant_Ruins_-_start_new_campaign!=Ruínas_gigantes_-_nova_campanha!
+          Heading_North=Rumo_ao_norte
+          Heading_for_Clearing=Rumo_à_clareira
+          Ice_Cave_(Last_Level)=Caverna_de_gelo_(última_fase)
+          Imperial_Base=Base_imperial
+          Imperial_Border=Fronteira_imperial
+          Imperial_Bridge=Ponte_imperial
+          Imperial_Territory=Território_imperial
+          Jack's_camp=Acampamento_de_Jack
+          Leave=Partida
+          Monastery=Mosteiro
+          Mountain_Valley=Vale_da_montanha
+          Old_Fort=Forte_velho
+          Old_Raider_Base=Velha_base_dos_saqueadores
+          Raider_Base=Base_dos_saqueadores
+          Raider_Camp=Acampamento_saqueador
+          Raider_Patrol=Patrulha_saqueadora
+          Raider_Sentries=Sentinelas
+          Rebel_Base=Base_rebelde
+          Rebel_Nest=Ninho_rebelde
+          Rebel_Outpost=Posto_rebelde
+          Rocky_Hall=Salão_de_Pedra
+          Ruins=Ruínas
+          Ruins_Top=Topo_das_ruínas
+          Sky_Palace=Palácio_do_Céu
+          Snowy_Fields=Campos_de_neve
+          Snowy_Fields:_Dawn=Campos_de_neve:_amanhecer
+          Snowy_Fields:_Night=Campos_de_neve:_noite
+          Snowy_Grotto=Gruta_nevada
+          Snowy_Plain=Planície_nevada
+          Something_Wrong=Algo_errado
+          Stranger=Estranho
+          Temple_of_the_Wind=Templo_do_Vento
+          The_Gardens=Os_Jardins
+          The_Last_Castle=O_Último_Castelo
+          The_Last_Castle_-_start_campaign=O_Último_Castelo_-_início
+          The_Smithy=A_ferraria
+          Theatre=Teatro
+          Throne_Hall=Salão_do_trono
+          Throne_Room=Sala_do_trono
+          To_Alpha_Wolf=Até_o_Lobo_Alfa
+          Village=Aldeia
+          Village_-_start_campaign!=Aldeia_-_início_da_campanha!
+          Wanderer=Andarilho
+          West_Pass=Passagem_oeste
+          Wolf_Den=Toca_dos_lobos
+          Wolf_Mountain=Montanha_dos_lobos"""
+          LUG = dict(l.split('=') for l in LUGARES.split('\n'))
+          for f in glob.glob(data + 'Campaigns/*.txt'):
+              s = open(f, 'rb').read().decode('utf-8', 'replace')
+              s = re.sub(r'(Description: )(\S+)', lambda m: m.group(1) + LUG.get(m.group(2), m.group(2)), s)
+              open(f, 'wb').write(s.encode('utf-8'))
+          PY6
+          python3 port6.py
           cat > $J/game/Source/touch.cpp <<'TOUCH'
           /* Controles de toque de teste */
           #if defined(__ANDROID__) || defined(PORT)
