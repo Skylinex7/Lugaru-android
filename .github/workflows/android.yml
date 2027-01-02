@@ -754,6 +754,7 @@ jobs:
 
           extern float world_props[64][5];
           extern int world_nprops, world_area, world_versao;
+          #include <vector>
           extern float vila_cx, vila_cz, vila_giro, vila_h;
           #include <cmath>
 
@@ -792,8 +793,7 @@ jobs:
           }
 
           #include "mapa.h"
-          namespace nova {
-          static void textura(int i)
+          static void liga_textura_vila(int i)
           {
               static Texture t[5];
               static bool pronto = false;
@@ -810,16 +810,18 @@ jobs:
                   t[QUAL[i]].bind();
               }
           }
+          namespace nova {
+          #include "lote.inc"
           #include "vila3.inc"
           #include "cena.inc"
           }
 
           static void desenha_mundo()
           {
-              static GLuint lista = 0;
+              static GLuint lista = 0, setores = 0;
               static int versao = -1;
               textura(0); /* carrega as texturas fora da lista */
-              nova::textura(0);
+              liga_textura_vila(0);
               glPushAttrib(GL_ALL_ATTRIB_BITS);
               glDisable(GL_LIGHTING);
               glDisable(GL_CULL_FACE);
@@ -827,25 +829,25 @@ jobs:
               glDisable(GL_ALPHA_TEST);
               glEnable(GL_DEPTH_TEST);
               glDepthMask(1);
+              if (versao != world_versao && world_area == 0) {
+                  if (!setores) setores = glGenLists(2 * 25);
+                  glPushClientAttrib(GL_CLIENT_VERTEX_ARRAY_BIT);
+                  glEnableClientState(GL_VERTEX_ARRAY);
+                  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+                  glEnableClientState(GL_COLOR_ARRAY);
+                  glDisableClientState(GL_NORMAL_ARRAY);
+                  nova::gravando = true;
+                  nova::chao(false);
+                  nova::pecas();
+                  nova::fecha_listas(setores);
+                  nova::chao(true);
+                  nova::fecha_listas(setores + 25);
+                  nova::gravando = false;
+                  glPopClientAttrib();
+              }
               if (versao != world_versao) { /* o que nao se mexe e montado uma vez por area */
                   if (!lista) lista = glGenLists(1);
                   glNewList(lista, GL_COMPILE);
-                  if (world_area == 0) {
-                      glPushMatrix();
-                      glTranslatef(vila_cx, vila_h, vila_cz);
-                      glRotatef(vila_giro, 0, 1, 0);
-                      nova::chao(false);
-                      /* trilhas: a mesma malha do chao, por isso nao piscam */
-                      glEnable(GL_BLEND);
-                      glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-                      glDepthFunc(GL_LEQUAL);
-                      glDepthMask(0);
-                      nova::chao(true);
-                      glDepthMask(1);
-                      glDisable(GL_BLEND);
-                      nova::pecas();
-                      glPopMatrix();
-                  }
                   for (int i = 0; i < world_nprops; i++) {
                       if ((int)world_props[i][0] != 1) peca_no_mundo(world_props[i]);
                   }
@@ -853,6 +855,31 @@ jobs:
                   versao = world_versao;
               }
               glCallList(lista);
+              if (world_area == 0) { /* so os setores que a camera ve; trilhas por cima, na mesma malha */
+                  bool ve[25];
+                  float a = vila_giro / 57.29578f;
+                  for (int q = 0; q < 25; q++) {
+                      float lx = (q / 5 - 2) * 24.f, lz = (q % 5 - 2) * 24.f;
+                      ve[q] = frustum.SphereInFrustum(vila_cx + lx * cosf(a) + lz * sinf(a), vila_h + 6,
+                                                      vila_cz - lx * sinf(a) + lz * cosf(a), 30);
+                  }
+                  glPushMatrix();
+                  glTranslatef(vila_cx, vila_h, vila_cz);
+                  glRotatef(vila_giro, 0, 1, 0);
+                  for (int q = 0; q < 25; q++) {
+                      if (ve[q]) glCallList(setores + q);
+                  }
+                  glEnable(GL_BLEND);
+                  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+                  glDepthFunc(GL_LEQUAL);
+                  glDepthMask(0);
+                  for (int q = 0; q < 25; q++) {
+                      if (ve[q]) glCallList(setores + 25 + q);
+                  }
+                  glDepthMask(1);
+                  glDisable(GL_BLEND);
+                  glPopMatrix();
+              }
               for (int i = 0; i < world_nprops; i++) { /* fogo animado */
                   if ((int)world_props[i][0] == 1) peca_no_mundo(world_props[i]);
               }
@@ -1182,6 +1209,94 @@ jobs:
           ])
           PY4
           python3 port4.py
+          cat > $J/game/Source/lote.inc <<'LOTE'
+          /* Grava a geometria da vila na CPU e junta por setor e textura: poucas chamadas de desenho.
+             Fora da gravacao, as funcoes repassam para o OpenGL (agua). */
+          struct Vert { float x, y, z, u, v; unsigned char c[4]; };
+          struct Pos { float c, s, x, y, z; };
+          enum { SET = 5, TEXS = 7 };
+          static std::vector<Vert> lote[SET * SET][TEXS];
+          static bool gravando = false;
+          static int tex_atual = 0, n_quad = 0;
+          static Vert atual, q4[4];
+          static Pos pos = { 1, 0, 0, 0, 0 };
+          static std::vector<Pos> pilha;
+
+          static void textura(int i)
+          {
+              if (gravando) tex_atual = i;
+              else liga_textura_vila(i);
+          }
+          static void glBegin(GLenum m) { if (!gravando) ::glBegin(m); }
+          static void glEnd() { if (!gravando) ::glEnd(); }
+          static void glColor4f(float r, float g, float b, float a)
+          {
+              if (!gravando) { ::glColor4f(r, g, b, a); return; }
+              const float v[4] = { r, g, b, a };
+              for (int i = 0; i < 4; i++) atual.c[i] = v[i] >= 1 ? 255 : v[i] <= 0 ? 0 : (unsigned char)(v[i] * 255);
+          }
+          static void glTexCoord2f(float u, float v)
+          {
+              if (!gravando) { ::glTexCoord2f(u, v); return; }
+              atual.u = u;
+              atual.v = v;
+          }
+          static void glVertex3f(float x, float y, float z)
+          {
+              if (!gravando) { ::glVertex3f(x, y, z); return; }
+              atual.x = pos.x + pos.c * x + pos.s * z;
+              atual.y = pos.y + y;
+              atual.z = pos.z - pos.s * x + pos.c * z;
+              q4[n_quad++] = atual;
+              if (n_quad < 4) return;
+              n_quad = 0;
+              int i = (int)((q4[0].x + q4[2].x) * .5f / 24 + SET * .5f), j = (int)((q4[0].z + q4[2].z) * .5f / 24 + SET * .5f);
+              i = i < 0 ? 0 : i >= SET ? SET - 1 : i;
+              j = j < 0 ? 0 : j >= SET ? SET - 1 : j;
+              static const int T[6] = { 0, 1, 2, 0, 2, 3 };
+              for (int k = 0; k < 6; k++) lote[i * SET + j][tex_atual].push_back(q4[T[k]]);
+          }
+          static void glPushMatrix() { if (gravando) pilha.push_back(pos); else ::glPushMatrix(); }
+          static void glPopMatrix()
+          {
+              if (!gravando) { ::glPopMatrix(); return; }
+              pos = pilha.back();
+              pilha.pop_back();
+          }
+          static void glTranslatef(float x, float y, float z)
+          {
+              if (!gravando) { ::glTranslatef(x, y, z); return; }
+              pos.x += pos.c * x + pos.s * z;
+              pos.y += y;
+              pos.z += -pos.s * x + pos.c * z;
+          }
+          static void glRotatef(float a, float x, float y, float z) /* a vila so gira em torno de Y */
+          {
+              if (!gravando) { ::glRotatef(a, x, y, z); return; }
+              float c = cosf(a / 57.29578f), s = sinf(a / 57.29578f), nc = pos.c * c - pos.s * s;
+              pos.s = pos.s * c + pos.c * s;
+              pos.c = nc;
+          }
+
+          /* transforma o que foi gravado em listas, uma por setor */
+          static void fecha_listas(GLuint base)
+          {
+              for (int q = 0; q < SET * SET; q++) {
+                  ::glNewList(base + q, GL_COMPILE);
+                  for (int t = 0; t < TEXS; t++) {
+                      std::vector<Vert>& v = lote[q][t];
+                      if (v.empty()) continue;
+                      liga_textura_vila(t);
+                      glVertexPointer(3, GL_FLOAT, sizeof(Vert), &v[0].x);
+                      glTexCoordPointer(2, GL_FLOAT, sizeof(Vert), &v[0].u);
+                      glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(Vert), v[0].c);
+                      glDrawArrays(GL_TRIANGLES, 0, (GLsizei)v.size());
+                  }
+                  ::glEndList();
+                  for (int t = 0; t < TEXS; t++) std::vector<Vert>().swap(lote[q][t]);
+              }
+          }
+          LOTE
           cat > $J/game/Source/cena.inc <<'CENAI'
           static float alt(float x, float z) { return relevo(x, z); }
           static void em(float x,float z,float ry){glPushMatrix();glTranslatef(x,alt(x,z),z);glRotatef(ry,0,1,0);}
@@ -1231,8 +1346,8 @@ jobs:
            P(-8,28.5f,-15,torre()); P(-31,-17,50,torre()); P(31,-17,-50,torre());
            P(0,37,0,portico());
            /* palicada */
-           for(int i=0;i<62;i++){float x=3.2f+i*.46f; if(x>26)break; estaca(x,alt(x,37+ (x>12?-(x-12)*.45f:0)),37+(x>12?-(x-12)*.45f:0),i);}
-           for(int i=0;i<62;i++){float x=-3.2f-i*.46f; if(x<-26)break; float z=37+(x<-12?(x+12)*.45f:0); estaca(x,alt(x,z),z,i+99);}
+           for(int i=0;i<62;i++){float x=3.2f+i*.5f; if(x>26)break; estaca(x,alt(x,37+ (x>12?-(x-12)*.45f:0)),37+(x>12?-(x-12)*.45f:0),i);}
+           for(int i=0;i<62;i++){float x=-3.2f-i*.5f; if(x<-26)break; float z=37+(x<-12?(x+12)*.45f:0); estaca(x,alt(x,z),z,i+99);}
            for(int i=0;i<60;i++){float a=i*.10472f,b=(i+1)*.10472f,r=20.8f;if(fabsf(sinf(a)*r)<2.6f&&cosf(a)>0)continue;
             float x=sinf(a)*r,z=cosf(a)*r,X=sinf(b)*r,Z=cosf(b)*r; pau(x,-.2f,z,x,1.1f,z,.1f);pau(x,.65f,z,X,.65f,Z,.06f);pau(x,1.0f,z,X,1.0f,Z,.06f);}
            /* ponte */
@@ -1253,7 +1368,7 @@ jobs:
            P(-8.2f,3.5f,18,textura(ROCHA);penedo(0,1.2f,0,2.2f,1.9f,2.1f,.35f,.07f,1.05f,.9f,.72f,.25f));
            P(7.8f,-2,0,rocha(2.6f,2.2f,2.2f,5,.72f,.72f,.7f));
            /* penhascos em volta */
-           {const int U=120,W=12; /* paredao: sobe pela face e termina em grama */
+           {const int U=90,W=12; /* paredao: sobe pela face e termina em grama */
             static const float PR[]={-1.5f,-1.0f,-.9f,-.3f,-.5f,.3f,.2f,1.1f,1.4f,3.2f,6,9,12},PY[]={-1,.8f,2.2f,3.4f,4.8f,6,7.2f,8.2f,8.8f,9,8.6f,7.6f,5};
             for(int parte=0;parte<2;parte++){int j0=parte?8:0,j1=parte?12:8;textura(parte?RELVA:ROCHA);
              for(int i=0;i<=U;i++){float a=.27f+(6.2832f-.54f)*i/U;for(int j=j0;j<=j1;j++){
@@ -1270,7 +1385,7 @@ jobs:
            P(-29,-9,30,lenha()); P(28,8,100,lenha()); P(-17,26,60,varal()); P(31,-11,-70,varal());
            const float cx[][3]={{14,29,.55f},{15.4f,28,.4f},{15,31,.45f},{14.2f,29,.3f},{-23,17,.45f},{29,-20,.5f},{-30,3,.4f}};
            for(int i=0;i<7;i++)P(cx[i][0],cx[i][1],i*27,if(i==3)glTranslatef(0,1.1f,0);caixote(cx[i][2]));
-           for(int i=0;i<70;i++){float a=sorte(i)*6.283f,r=(i%3==0)?22+sorte(i+50)*1.0f:27+sorte(i+50)*13,x=sinf(a)*r,z=cosf(a)*r;
+           for(int i=0;i<40;i++){float a=sorte(i)*6.283f,r=(i%3==0)?22+sorte(i+50)*1.0f:27+sorte(i+50)*13,x=sinf(a)*r,z=cosf(a)*r;
             if(r<25.6f&&r>22.4f)continue;if(fabsf(x)<3)continue;P(x,z,i*37,moita(i));}
           }
           CENAI
@@ -1329,7 +1444,7 @@ jobs:
           static void penedo(float cx, float cy, float cz, float rx, float ry, float rz, float canto, float aspero,
                              float r, float g, float b, float esc)
           {
-              const int U = 18, W = 12;
+              const int U = 14, W = 10;
               for (int i = 0; i <= U; i++) {
                   for (int j = 0; j <= W; j++) {
                       float q = (i % U) * 6.2831853f / U, f = -1.5707963f + j * 3.1415926f / W;
@@ -1407,7 +1522,7 @@ jobs:
           static void pau(float x0, float y0, float z0, float x1, float y1, float z1, float r)
           {
               textura(TABUA);
-              tora(vv(x0, y0, z0), vv(x1, y1, z1), r * 1.08f, r * .88f, 7, .92f, .82f, .72f, .6f);
+              tora(vv(x0, y0, z0), vv(x1, y1, z1), r * 1.08f, r * .88f, 6, .92f, .82f, .72f, .6f);
           }
 
           /* ---- casa comprida de tabuas com telhado grosso de palha; frente = +z ---- */
@@ -1442,7 +1557,7 @@ jobs:
               textura(PALHA);
               for (int l = -1; l <= 1; l += 2) {
                   for (int c = 0; c < 3; c++) { /* tres fiadas sobrepostas */
-                      const int U = 16, W = 4;
+                      const int U = 14, W = 3;
                       float ini = c / 3.f, fim = c == 2 ? 1.f : (c + 1.3f) / 3.f;
                       for (int i = 0; i <= U; i++) {
                           float x = -bw + 2 * bw * i / U;
