@@ -956,6 +956,8 @@ jobs:
               p[4] = giro;
           }
 
+          static float passeio[64];
+
           static void porta_da_casa(int i, float frente, float& x, float& z)
           {
               const float* c = CASAS[i];
@@ -994,6 +996,15 @@ jobs:
                       Object::objects.erase(Object::objects.begin() + i);
                   }
               }
+              {
+                  const float R[3][4] = { { -.5f, 5.5f, -9, .8f }, { 5.5f, 3.6f, -6.5f, .35f }, { -6, 3.4f, -7, .28f } }; /* x, altura, z, tamanho */
+                  for (int k = 0; k < 3; k++) {
+                      XYZ q = no_mundo(R[k][0], R[k][2]);
+                      q.y = vila_h + R[k][1];
+                      Object::MakeObject(rocktype, q, vila_giro + k * 37, 0, R[k][3]);
+                  }
+                  Object::DoShadows();
+              }
               for (int a = 0; a < subdivision; a++) {
                   for (int b = 0; b < subdivision; b++) terrain.patchobjects[a][b].clear();
               }
@@ -1024,6 +1035,7 @@ jobs:
                           p.waypointtype[k] = wpkeepwalking;
                       }
                       p.waypoint = 1;
+                      if (i < 64) passeio[i] = ini * .5236f;
                       x = sinf(ini * .5236f) * 24;
                       z = cosf(ini * .5236f) * 24;
                   }
@@ -1041,6 +1053,23 @@ jobs:
                   if (weapons[j].owner == -1) {
                       weapons[j].position.y = terrain.getHeight(weapons[j].position.x, weapons[j].position.z) + .1f;
                   }
+              }
+          }
+
+          static void anda_moradores()
+          {
+              for (unsigned i = 4; i < Person::players.size() && i < 64; i++) {
+                  Person& p = *Person::players[i];
+                  if (p.dead || p.skeleton.free || p.aitype != passivetype || p.howactive != typeactive) continue;
+                  float sentido = i % 2 ? 1.f : -1.f, raio = i % 2 ? 24.6f : 23.2f;
+                  if (distsqflat(&p.coords, &Person::players[0]->coords) > 4) passeio[i] += sentido * multiplier * 1.7f / raio; /* param perto do jogador */
+                  float a = passeio[i], x = sinf(a) * raio, z = cosf(a) * raio;
+                  p.coords = no_mundo(x, z);
+                  p.oldcoords = p.realoldcoords = p.coords;
+                  p.velocity = 0;
+                  p.yaw = p.targetyaw = atan2f(cosf(a) * sentido, -sinf(a) * sentido) * 57.29578f + vila_giro;
+                  bool perto = distsqflat(&p.coords, &Person::players[0]->coords) <= 4;
+                  if (!perto && (p.isIdle() || p.isStop())) p.setTargetAnimation(walkanim);
               }
           }
 
@@ -1078,10 +1107,9 @@ jobs:
                           mudou = true;
                       }
                   }
-                  /* casas e rochedo: caixas giradas */
-                  static const float ROCHEDO[2][5] = { { -.5f, -7.9f, 0, 5.8f, 2.9f }, { 5.8f, -7, 0, 2.7f, 2.8f } };
-                  for (int i = 0; i < 7; i++) {
-                      const float* k = i < 5 ? CASAS[i] : ROCHEDO[i - 5];
+                  /* casas: caixas giradas */
+                          for (int i = 0; i < 5; i++) {
+                      const float* k = CASAS[i];
                       float a = k[2] / 57.29578f, dx = x - k[0], dz = z - k[1];
                       float u = dx * cosf(a) - dz * sinf(a), v = dx * sinf(a) + dz * cosf(a);
                       float hu = k[3] + .25f, hv = k[4] + .25f;
@@ -1173,7 +1201,7 @@ jobs:
               world_cart.y = terrain.getHeight(world_cart.x, world_cart.z);
           '''),
           ('    world_seen[area] = 1;\n', '    monta_cenario(area);\n    world_seen[area] = 1;\n'),
-          ('                touch_travel = false;\n', '                touch_travel = false;\n                if (world_area == 0) bate_na_vila();\n                else bate_no_cenario();\n'),
+          ('                touch_travel = false;\n', '                touch_travel = false;\n                if (world_area == 0) { anda_moradores(); bate_na_vila(); }\n                else bate_no_cenario();\n'),
           ])
 
           patch('GameTick.cpp', [('    Game::LoadLevel(std::string(WORLD_MAPS[area]));\n', '    vila_ativa = false;\n    Game::LoadLevel(std::string(WORLD_MAPS[area]));\n')])
@@ -1361,10 +1389,6 @@ jobs:
            const float bonecos[][2]={{-4,1},{-1.8f,-1},{.6f,-1.8f},{3,0},{4.4f,2.6f}};
            for(int i=0;i<5;i++)P(bonecos[i][0],bonecos[i][1],i*23-40,espantalho());
            P(-1.2f,3,0,pau(0,0,0,0,2,0,.22f)); P(1.4f,3,0,pau(0,0,0,0,2,0,.22f));
-           /* rochedo central */
-           P(0,-7.5f,0,textura(ROCHA);penedo(-.5f,9,-.4f,5.6f,10.5f,2.7f,.34f,.07f,1.05f,.92f,.74f,.13f);
-             penedo(-4,19.4f,-.4f,1.9f,2.2f,2.5f,.4f,.08f,.98f,.86f,.7f,.13f);penedo(2.2f,19,-.2f,1.4f,1.5f,2,.4f,.09f,1.1f,.96f,.76f,.13f);
-             penedo(6,3,.5f,2.6f,5,2.7f,.4f,.08f,1.0f,.88f,.72f,.15f);penedo(0,12.5f,2.5f,1.7f,1.6f,1,.3f,.06f,.9f,.78f,.62f,.2f);penedo(3.8f,16,2.3f,1.6f,1.6f,1,.3f,.06f,.95f,.82f,.66f,.2f));
            P(-8.2f,3.5f,18,textura(ROCHA);penedo(0,1.2f,0,2.2f,1.9f,2.1f,.35f,.07f,1.05f,.9f,.72f,.25f));
            P(7.8f,-2,0,rocha(2.6f,2.2f,2.2f,5,.72f,.72f,.7f));
            /* penhascos em volta */
@@ -1564,10 +1588,10 @@ jobs:
                           float ponta = fabsf(x) / bw;
                           for (int j = 0; j <= W; j++) {
                               float a = ini + (fim - ini) * j / W;
-                              float barriga = sinf(a * 3.14159f) * .32f;
+                              float barriga = sinf(a * 3.14159f) * .1f;
                               float franja = j == 0 ? sorte(i * 7 + c * 31 + l) * .3f + .05f : 0;
                               float grosso = .34f * (1 - j / (float)W) + .06f + .07f * ruido(x * 2.3f, a * 9, l * 3.f);
-                              float caida = ponta * ponta * ponta * .28f; /* beiras arredondadas */
+                              float caida = ponta * ponta * ponta * .08f; /* beiras arredondadas */
                               grade_p[i][j] = vv(x, y0 + h * a + grosso + barriga * .5f - franja - caida,
                                                  l * (bz * (1 - a) + barriga * .7f + franja * .5f));
                           }
@@ -1580,7 +1604,7 @@ jobs:
                       }
                   }
               }
-              penedo(0, y0 + h + .14f, 0, bw + .25f, .36f, .46f, .45f, .06f, .86f, .77f, .56f, .45f);
+              penedo(0, y0 + h + .14f, 0, bw + .25f, .36f, .46f, .22f, .06f, .86f, .77f, .56f, .45f);
               if (0) tora(vv(0,0,0), vv(1,0,0), 0, 0, 3, .8f, .72f, .52f, .45f);
               for (int l = -1; l <= 1; l += 2) {
                   pau(l * (bw + .02f), y0 + h - .6f, -.5f, l * (bw + .02f), y0 + h + .85f, .35f, .09f);
@@ -1599,7 +1623,7 @@ jobs:
                       for (int j = 0; j <= W; j++) {
                           float a = ini + (fim - ini) * j / W;
                           float franja = j == 0 ? sorte(i % U * 5 + c * 13) * .28f + .04f : 0;
-                          float rr = raio * (1 - a) + sinf(a * 3.14159f) * raio * .17f + .3f * (1 - j / (float)W) * (1 - a) + franja * .35f + .05f;
+                          float rr = raio * (1 - a) + sinf(a * 3.14159f) * raio * .05f + .3f * (1 - j / (float)W) * (1 - a) + franja * .35f + .05f;
                           if (j == W && c == 2) rr = .02f;
                           grade_p[i][j] = vv(cosf(q) * rr, y0 + alto * a - franja + .12f * (1 - j / (float)W), sinf(q) * rr);
                       }
